@@ -1430,6 +1430,14 @@
             cursor: pointer;
         }
 
+        .btn-action-confirm:disabled,
+        .btn-action-rollback:disabled,
+        .small-icon-btn:disabled,
+        .btn-restore-rev:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         .btn-action-rollback {
             flex: 1;
             padding: 11px;
@@ -2023,8 +2031,8 @@
                             <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
                     </button>
-                    <button type="button" class="btn-header-icon btn-header-pair" title="Collega Nuovo Dispositivo" onclick="openQrScannerModal()">➕📱</button>
-                    <button type="button" class="btn-header-icon" title="Dispositivi Autorizzati" aria-label="Dispositivi Autorizzati" onclick="openPasskeyManagerModal()">
+                    <button type="button" class="btn-header-icon btn-header-pair" id="btn-header-pair-device" title="Collega Nuovo Dispositivo" onclick="openQrScannerModal()">➕📱</button>
+                    <button type="button" class="btn-header-icon" id="btn-header-manage-devices" title="Dispositivi Autorizzati" aria-label="Dispositivi Autorizzati" onclick="openPasskeyManagerModal()">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
                             <line x1="8" y1="6" x2="21" y2="6"></line>
                             <line x1="8" y1="12" x2="21" y2="12"></line>
@@ -2238,6 +2246,12 @@
 
                 <!-- FORM MODIFICA INTELLIGENTE / GUIDATA -->
                 <form id="editor-form">
+                    <!-- Visibile SOLO in Modifica Guidata e SOLO se il sito ha più di 1 pagina HTML (BUG-19) -->
+                    <div class="form-row" id="guided-page-wrapper" style="display: none;">
+                        <label for="target_page_select">Pagina da modificare</label>
+                        <select id="target_page_select" name="target_page" onchange="onGuidedTargetPageChange(this.value)"></select>
+                    </div>
+
                     <div class="form-row" id="guided-section-wrapper" style="display: none;">
                         <label for="target_section">Sezione da modificare</label>
                         <select id="target_section" name="target_section"></select>
@@ -2258,7 +2272,7 @@
 
                     <div class="form-row">
                         <label for="instruction_text">Spiega la tua modifica</label>
-                        <textarea id="instruction_text" name="instruction" placeholder="Es: Cambia il titolo principale in 'Esperienza Esclusiva' e aggiorna la descrizione..." required></textarea>
+                        <textarea id="instruction_text" name="instruction" maxlength="4000" placeholder="Es: Cambia il titolo principale in 'Esperienza Esclusiva' e aggiorna la descrizione..." required></textarea>
                     </div>
 
                     <div class="form-row">
@@ -2266,11 +2280,11 @@
                         <div class="photo-picker-grid">
                             <div class="file-upload-btn">
                                 <span>📁 Carica Foto</span>
-                                <input type="file" id="image_input_gallery" accept="image/*" onchange="handleDualPhotoSelection(this, 'image_input_camera', 'chosen-file-label')">
+                                <input type="file" id="image_input_gallery" accept="image/jpeg,image/png,image/webp,image/gif" onchange="handleDualPhotoSelection(this, 'image_input_camera', 'chosen-file-label')">
                             </div>
                             <div class="file-upload-btn">
                                 <span>📷 Scatta Foto</span>
-                                <input type="file" id="image_input_camera" accept="image/*" capture="environment" onchange="handleDualPhotoSelection(this, 'image_input_gallery', 'chosen-file-label')">
+                                <input type="file" id="image_input_camera" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="handleDualPhotoSelection(this, 'image_input_gallery', 'chosen-file-label')">
                             </div>
                         </div>
                         <span id="chosen-file-label" class="file-upload-name"></span>
@@ -2294,7 +2308,7 @@
                     <div class="consult-chat-box" id="consult-chat-box"></div>
 
                     <div class="consult-input-row" id="consult-input-area">
-                        <textarea id="consult-input-text" rows="2" style="min-height:68px;" placeholder="Scrivi qui la tua domanda o idea per il sito..."></textarea>
+                        <textarea id="consult-input-text" rows="2" maxlength="4000" style="min-height:68px;" placeholder="Scrivi qui la tua domanda o idea per il sito..."></textarea>
                         <button type="button" class="btn-glow-primary" id="btn-send-consult" onclick="sendConsultantMessage()">
                             <span>Invia al Consulente</span>
                         </button>
@@ -2407,7 +2421,7 @@
                                 <div class="form-grid-2">
                                     <div>
                                         <label for="st_stock_qty">Quantità Magazzino</label>
-                                        <input type="number" min="0" id="st_stock_qty" placeholder="Vuoto = illimitata">
+                                        <input type="number" min="0" id="st_stock_qty" oninput="syncStoreStockSelectWithQty()" placeholder="Vuoto = illimitata">
                                     </div>
                                     <div>
                                         <label for="st_in_stock">Stato Disponibilità</label>
@@ -2469,11 +2483,11 @@
                                     <div class="photo-picker-grid">
                                         <div class="file-upload-btn">
                                             <span>📁 Carica Foto</span>
-                                            <input type="file" id="st_image" accept="image/*" onchange="handleDualPhotoSelection(this, 'st_image_camera', 'st-chosen-file-label')">
+                                            <input type="file" id="st_image" accept="image/jpeg,image/png,image/webp,image/gif" onchange="handleDualPhotoSelection(this, 'st_image_camera', 'st-chosen-file-label')">
                                         </div>
                                         <div class="file-upload-btn">
                                             <span>📷 Scatta Foto</span>
-                                            <input type="file" id="st_image_camera" accept="image/*" capture="environment" onchange="handleDualPhotoSelection(this, 'st_image', 'st-chosen-file-label')">
+                                            <input type="file" id="st_image_camera" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="handleDualPhotoSelection(this, 'st_image', 'st-chosen-file-label')">
                                         </div>
                                     </div>
                                     <span id="st-chosen-file-label" class="file-upload-name"></span>
@@ -2555,8 +2569,8 @@
                     🕵️ <b>Verifica in Modalità Incognito:</b> Apri il tuo sito (<span id="rollback-domain-label" style="color:#93c5fd; font-weight:700;"></span>) in <b>Navigazione Incognito / Privata</b> per vedere subito le modifiche reali senza cache.
                 </div>
                 <div class="action-split">
-                    <button type="button" class="btn-action-confirm" onclick="triggerConfirm()">✅ Convalida</button>
-                    <button type="button" class="btn-action-rollback" onclick="triggerRollback()">❌ Rollback (5s)</button>
+                    <button type="button" class="btn-action-confirm" id="btn-confirm-mod" onclick="triggerConfirm()">✅ Convalida</button>
+                    <button type="button" class="btn-action-rollback" id="btn-rollback-mod" onclick="triggerRollback()">❌ Rollback (5s)</button>
                 </div>
             </div>
 
@@ -2606,16 +2620,25 @@
         let currentDomain = "";
         let currentTier = "base";
         let requirePasskey2FA = true;
+
+        // Scadenza reale 4h salvata e ripristinata da sessionStorage per le sessioni volatili (BUG-19)
+        const _savedProofToken = sessionStorage.getItem("orbis_delegated_proof") || "";
+        const _savedProofExp = Number(sessionStorage.getItem("orbis_delegated_proof_exp") || 0);
         let cachedActionProof = {
-            token: sessionStorage.getItem("orbis_delegated_proof") || "",
-            expiresAt: sessionStorage.getItem("orbis_delegated_proof") ? (Date.now() + 3600000) : 0
+            token: _savedProofToken,
+            expiresAt: _savedProofToken
+                ? (_savedProofExp > Date.now() ? _savedProofExp : (Date.now() + 14400000))
+                : 0
         };
 
+        let cachedSiteHtmlFiles = ["index.html"];
+        let activeGuidedTargetPage = "index.html";
         let cachedSectionsData = [];
         let cachedStoreItems = [];
         let cachedStoreLocations = {};
         let cachedStoreHistory = [];
         let cachedModHistory = [];
+        let cachedInitialCommitSha = "";
         let renderedHistoryList = [];
         let cachedRollbackInfo = { count: 0, limit: 20 };
         let currentAuditFixPrompt = "";
@@ -2629,20 +2652,26 @@
             messages: [],
             history: []
         };
+        let isConsultantSending = false;
 
         let activeQrMode = "temp_login";
         let activeQrToken = "";
         let activeQrShortCode = "";
         let qrPollInterval = null;
+        let qrInitReqSeq = 0;
         let activeScannerStream = null;
         let pendingExternalQrParam = "";
         let pendingPairInviteCode = "";
         let qrModalViewMode = "qr";
 
+        let activeModalCloseResolver = null;
+        let rollbackConfirmInFlight = false;
+        let storeQuickActionInFlight = false;
+
         let deferredInstallPrompt = null;
 
         /* ============================================================== */
-        /* 0. GENERATORE QR CODE SVG NATIVO (VERSION 4-L • 33x33 CRISP)   */
+        /* 0. GENERATORE QR CODE SVG NATIVO (VERSION 4-L • ISO/IEC 18004) */
         /* ============================================================== */
         const OrbisQrSvg = (() => {
             const GF_EXP = new Uint8Array(512);
@@ -2756,15 +2785,17 @@
                     }
                 }
 
+                // Striscia di formato conforme ISO/IEC 18004: bit 14 (MSB) in (8,0) -> bit 0 (LSB) in (0,8) (BUG-23)
                 const fmt = 0x77c4;
-                for (let i = 0; i <= 5; i++) setFunc(8, i, (fmt >>> i) & 1);
-                setFunc(8, 7, (fmt >>> 6) & 1);
+                for (let c = 0; c <= 5; c++) setFunc(8, c, (fmt >>> (14 - c)) & 1);
+                setFunc(8, 7, (fmt >>> 8) & 1);
                 setFunc(8, 8, (fmt >>> 7) & 1);
-                setFunc(7, 8, (fmt >>> 8) & 1);
-                for (let i = 9; i < 15; i++) setFunc(14 - i, 8, (fmt >>> i) & 1);
+                setFunc(7, 8, (fmt >>> 6) & 1);
+                for (let b = 0; b <= 5; b++) setFunc(b, 8, (fmt >>> b) & 1);
 
-                for (let i = 0; i < 8; i++) setFunc(8, size - 1 - i, (fmt >>> i) & 1);
-                for (let i = 8; i < 15; i++) setFunc(size - 15 + i, 8, (fmt >>> i) & 1);
+                // Seconda copia della striscia di formato (in alto a destra e in basso a sinistra)
+                for (let b = 0; b <= 7; b++) setFunc(8, size - 1 - b, (fmt >>> b) & 1);
+                for (let b = 8; b <= 14; b++) setFunc(size - 7 + (14 - b), 8, (fmt >>> b) & 1);
                 setFunc(size - 8, 8, 1);
 
                 let bitIdx = 0;
@@ -2803,7 +2834,7 @@
         })();
 
         /* ============================================================== */
-        /* 1. HELPER MODALI, NOTIFICHE BICOLORE AUTO-PULENTI & URL         */
+        /* 1. HELPER MODALI, TIMEOUT FETCH, NOTIFICHE BICOLORE & URL      */
         /* ============================================================== */
         function clearNotification() {
             const box = document.getElementById("notification-box");
@@ -2854,6 +2885,28 @@
             }
         }, true);
 
+        function getEndpointTimeoutMs(endpoint) {
+            if (endpoint.includes("/update-site")) return 310000;
+            if (endpoint.includes("/run-audit") || endpoint.includes("/consultant/chat")) return 130000;
+            if (endpoint.includes("/restore-commit") || endpoint.includes("/rollback") || endpoint.includes("/store/")) return 65000;
+            return 28000;
+        }
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 28000) {
+            const controller = new AbortController();
+            const timerId = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } catch (err) {
+                if (err && err.name === "AbortError") {
+                    throw new Error("Tempo di attesa scaduto: il server non ha risposto in tempo. Verifica la connessione e riprova.");
+                }
+                throw err;
+            } finally {
+                clearTimeout(timerId);
+            }
+        }
+
         function getConsoleBaseUrl() {
             return `${window.location.origin}${window.location.pathname}`;
         }
@@ -2888,7 +2941,8 @@
                 }
             }
 
-            txt = txt.replace(/^ORBIS_QR:/i, "").trim();
+            // Gestisce sia ORBIS_QR: sia il prefisso fallback ORBIS_PAIR: (BUG-23)
+            txt = txt.replace(/^ORBIS_(?:QR|PAIR):/i, "").trim();
 
             const compact = txt.replace(/[\s-]+/g, "");
             if (compact.length <= 10 && /^[A-Za-z0-9]+$/.test(compact)) {
@@ -2931,10 +2985,33 @@
                 activeScannerStream.getTracks().forEach(t => t.stop());
                 activeScannerStream = null;
             }
+            const videoEl = document.getElementById("qr-scanner-video");
+            if (videoEl) {
+                videoEl.srcObject = null;
+            }
+        }
+
+        function closeActiveGlassModal(val = false) {
+            if (activeModalCloseResolver) {
+                const fn = activeModalCloseResolver;
+                activeModalCloseResolver = null;
+                fn(val);
+            } else {
+                stopCameraScanner();
+                const overlay = document.getElementById("glass-modal-overlay");
+                if (overlay) overlay.style.display = "none";
+            }
         }
 
         function showGlassModal({ title, message, confirmText = "OK", cancelText = "", isDanger = false, extraHtml = "", showCloseX = false }) {
             clearNotification();
+            // Risolve eventuali Promise di modali precedenti prima di aprirne uno annidato (BUG-50)
+            if (activeModalCloseResolver) {
+                const prevFn = activeModalCloseResolver;
+                activeModalCloseResolver = null;
+                prevFn(false);
+            }
+
             return new Promise((resolve) => {
                 const overlay = document.getElementById("glass-modal-overlay");
                 const titleEl = document.getElementById("glass-modal-title");
@@ -2946,11 +3023,18 @@
                 titleEl.textContent = title;
                 bodyEl.textContent = message;
 
+                let settled = false;
                 const closeWith = (val) => {
+                    if (settled) return;
+                    settled = true;
+                    if (activeModalCloseResolver === closeWith) {
+                        activeModalCloseResolver = null;
+                    }
                     stopCameraScanner();
                     overlay.style.display = "none";
                     resolve(val);
                 };
+                activeModalCloseResolver = closeWith;
 
                 if (showCloseX) {
                     closeXEl.style.display = "inline-flex";
@@ -3152,7 +3236,7 @@
                         }
                     }
                     if (verData.action_proof) {
-                        cachedActionProof = { token: verData.action_proof, expiresAt: Date.now() + 50000 };
+                        cachedActionProof = { token: verData.action_proof, expiresAt: Date.now() + 90000 };
                     }
                     document.getElementById("passkey-setup-banner").style.display = "none";
 
@@ -3180,6 +3264,10 @@
         }
 
         async function openPasskeyManagerModal() {
+            if (sessionMode === "volatile") {
+                showNotification("⚠️ Gestione dispositivi non disponibile dalle sessioni temporanee.", false);
+                return;
+            }
             try {
                 const res = await apiFetch("/api/v1/auth/passkeys");
                 const data = await parseApiJson(res);
@@ -3275,6 +3363,7 @@
         }
 
         async function revokeDevicePasskey(credentialId) {
+            // Chiude sempre il modale (anche nel catch se la biometria viene annullata) così #notification-box è visibile (BUG-53)
             try {
                 const actionProof = await obtainActionProof();
                 const res = await apiFetch("/api/v1/auth/passkeys/delete", {
@@ -3283,7 +3372,7 @@
                     body: JSON.stringify({ credential_id: credentialId, action_proof: actionProof })
                 });
                 const data = await parseApiJson(res);
-                document.getElementById("glass-modal-overlay").style.display = "none";
+                closeActiveGlassModal(false);
                 if (data.status === "success") {
                     if (localStorage.getItem("orbis_bound_cred_id") === credentialId) {
                         localStorage.removeItem("orbis_device_authorized");
@@ -3295,6 +3384,7 @@
                     showNotification(`⚠️ ${data.message}`, false);
                 }
             } catch (err) {
+                closeActiveGlassModal(false);
                 showNotification(`❌ ${err.message}`, false);
             }
         }
@@ -3311,7 +3401,7 @@
             const wasLocallyAuthorized = localStorage.getItem("orbis_device_authorized") === "1";
 
             try {
-                const optRes = await fetch(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
+                const optRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
                     method: "POST",
                     headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
                     body: JSON.stringify({ user_id: currentUserId || null })
@@ -3356,7 +3446,7 @@
                     }
                 };
 
-                const verRes = await fetch(`${API_BASE_URL}/api/v1/auth/passkey/assertion-verify`, {
+                const verRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-verify`, {
                     method: "POST",
                     headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -3403,9 +3493,12 @@
                 throw new Error("Passkey WebAuthn non supportata su questo browser.");
             }
 
-            const optRes = await fetch(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
+            const authHeaders = { ...DEFAULT_HEADERS, "Content-Type": "application/json" };
+            if (sessionToken) authHeaders["Authorization"] = `Bearer ${sessionToken}`;
+
+            const optRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
                 method: "POST",
-                headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
+                headers: authHeaders,
                 body: JSON.stringify({ user_id: currentUserId || null })
             });
             const optData = await parseApiJson(optRes);
@@ -3435,7 +3528,7 @@
                 }
             };
 
-            const verRes = await fetch(`${API_BASE_URL}/api/v1/auth/passkey/assertion-verify`, {
+            const verRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-verify`, {
                 method: "POST",
                 headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -3448,7 +3541,7 @@
                 throw new Error(verData.message || "Conferma biometrica fallita.");
             }
 
-            cachedActionProof = { token: verData.action_proof, expiresAt: Date.now() + 45000 };
+            cachedActionProof = { token: verData.action_proof, expiresAt: Date.now() + 90000 };
             return verData.action_proof;
         }
 
@@ -3470,6 +3563,7 @@
             if (tab === "qr") {
                 initQrAuthSession();
             } else {
+                qrInitReqSeq++;
                 stopQrPolling();
             }
         }
@@ -3489,7 +3583,10 @@
         }
 
         async function initQrAuthSession() {
+            // ID sequenziale e stopQrPolling() prima di setInterval per evitare timer duplicati (BUG-38)
+            const myReqId = ++qrInitReqSeq;
             stopQrPolling();
+
             const container = document.getElementById("qr-svg-container");
             const pill = document.getElementById("qr-status-pill");
             const shortCodeEl = document.getElementById("qr-short-code-display");
@@ -3498,12 +3595,15 @@
             container.innerHTML = '<div style="color:#060911; font-size:12px; font-weight:700;">Caricamento...</div>';
 
             try {
-                const res = await fetch(`${API_BASE_URL}/api/v1/auth/qr/create`, {
+                const res = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/qr/create`, {
                     method: "POST",
                     headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
                     body: JSON.stringify({ mode: activeQrMode })
                 });
                 const data = await parseApiJson(res);
+                if (myReqId !== qrInitReqSeq) return;
+                if (document.getElementById("auth-panel-qr").style.display === "none") return;
+
                 if (data.status === "success" && data.qr_token) {
                     activeQrToken = data.qr_token;
                     activeQrShortCode = data.short_code || "";
@@ -3517,22 +3617,27 @@
                     container.innerHTML = OrbisQrSvg.generateSvg(qrContent, 184);
                     pill.textContent = "📷 Inquadra o usa il Codice Rapido";
 
+                    stopQrPolling();
                     qrPollInterval = setInterval(pollQrAuthStatus, 2200);
                 } else {
                     pill.textContent = "⚠️ Errore generazione QR";
                 }
             } catch (err) {
-                pill.textContent = "❌ Server non raggiungibile";
+                if (myReqId === qrInitReqSeq) {
+                    pill.textContent = "❌ Server non raggiungibile";
+                }
             }
         }
 
         async function pollQrAuthStatus() {
             if (!activeQrToken) return;
+            const pollingToken = activeQrToken;
             try {
-                const res = await fetch(`${API_BASE_URL}/api/v1/auth/qr/status/${encodeURIComponent(activeQrToken)}`, {
+                const res = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/qr/status/${encodeURIComponent(pollingToken)}`, {
                     headers: DEFAULT_HEADERS
-                });
+                }, 12000);
                 const data = await parseApiJson(res);
+                if (pollingToken !== activeQrToken) return;
                 const pill = document.getElementById("qr-status-pill");
 
                 if (data.status === "approved" && data.auth) {
@@ -3573,7 +3678,7 @@
             btn.innerHTML = "<span>⏳ Verifica credenziali temporanee...</span>";
 
             try {
-                const res = await fetch(`${API_BASE_URL}/api/v1/auth/first-access`, {
+                const res = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/first-access`, {
                     method: "POST",
                     headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
                     body: JSON.stringify({ username, password })
@@ -3604,6 +3709,10 @@
         /* 4. SCANNER QR & QR INVITO BIDIREZIONALE (SWITCH TELECAMERA/QR) */
         /* ============================================================== */
         async function openQrScannerModal() {
+            if (sessionMode === "volatile") {
+                showNotification("⚠️ Invito nuovi dispositivi non disponibile dalle sessioni temporanee.", false);
+                return;
+            }
             const extraHtml = `
                 <div class="scanner-video-box" id="qr-video-wrapper" style="display:none;">
                     <video id="qr-scanner-video" playsinline muted></video>
@@ -3719,6 +3828,7 @@
         }
 
         async function startLiveQrCamera(forceAnyCamera = false) {
+            const overlay = document.getElementById("glass-modal-overlay");
             const videoWrapper = document.getElementById("qr-video-wrapper");
             const qrPanel = document.getElementById("host-invite-qr-panel");
             const videoEl = document.getElementById("qr-scanner-video");
@@ -3737,19 +3847,28 @@
             }
 
             try {
+                stopCameraScanner();
                 const constraints = forceAnyCamera
                     ? { video: true }
                     : { video: { facingMode: { exact: "environment" } } };
 
-                activeScannerStream = await navigator.mediaDevices.getUserMedia(constraints);
-                if (!videoEl || !videoWrapper) {
-                    stopCameraScanner();
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                // Se l'utente ha chiuso il modale mentre il prompt permessi era aperto, spegne subito la webcam (BUG-50)
+                if (!overlay || overlay.style.display !== "flex" || !videoEl || !videoWrapper || !document.body.contains(videoEl)) {
+                    stream.getTracks().forEach(t => t.stop());
                     return;
                 }
+
+                activeScannerStream = stream;
                 qrModalViewMode = "camera";
                 if (qrPanel) qrPanel.style.display = "none";
                 videoEl.srcObject = activeScannerStream;
                 await videoEl.play();
+
+                if (overlay.style.display !== "flex") {
+                    stopCameraScanner();
+                    return;
+                }
                 videoWrapper.style.display = "block";
 
                 if (toggleBtn) {
@@ -3761,26 +3880,28 @@
                     if (hintEl) hintEl.textContent = "Inquadra il QR Code dell'altro dispositivo oppure usa il Codice Rapido";
                     const detector = new BarcodeDetector({ formats: ["qr_code"] });
                     const scanLoop = async () => {
-                        if (!activeScannerStream || qrModalViewMode !== "camera") return;
+                        if (!activeScannerStream || qrModalViewMode !== "camera" || overlay.style.display !== "flex") return;
                         try {
                             const codes = await detector.detect(videoEl);
                             if (codes && codes.length > 0 && codes[0].rawValue) {
                                 const extracted = extractQrTokenFromAnyInput(codes[0].rawValue);
                                 if (extracted && (extracted.startsWith("qr_") || extracted.length === 8)) {
-                                    stopCameraScanner();
-                                    document.getElementById("glass-modal-overlay").style.display = "none";
+                                    closeActiveGlassModal(false);
                                     await processScannedQrPayload(extracted);
                                     return;
                                 }
                             }
                         } catch (_) {}
-                        if (activeScannerStream && qrModalViewMode === "camera") requestAnimationFrame(scanLoop);
+                        if (activeScannerStream && qrModalViewMode === "camera" && overlay.style.display === "flex") {
+                            requestAnimationFrame(scanLoop);
+                        }
                     };
                     requestAnimationFrame(scanLoop);
                 } else {
                     if (hintEl) hintEl.textContent = "Inserisci il Codice Rapido a 8 caratteri oppure premi 'Visualizza QR'.";
                 }
             } catch (_) {
+                if (!overlay || overlay.style.display !== "flex") return;
                 qrModalViewMode = "qr";
                 if (videoWrapper) videoWrapper.style.display = "none";
                 if (toggleBtn) {
@@ -3828,7 +3949,7 @@
 
         async function redeemHostInvitePairCode(pairCode) {
             try {
-                const res = await fetch(`${API_BASE_URL}/api/v1/auth/qr/claim-invite`, {
+                const res = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/qr/claim-invite`, {
                     method: "POST",
                     headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
                     body: JSON.stringify({ pair_code: pairCode })
@@ -3851,9 +3972,10 @@
         }
 
         /* ============================================================== */
-        /* 5. GESTIONE SESSIONE SINGOLA (APP BANCARIA) & API FETCH        */
+        /* 5. GESTIONE SESSIONE SINGOLA, REVOCA LOGOUT & API FETCH        */
         /* ============================================================== */
         function completeAuthSuccess(authData) {
+            qrInitReqSeq++;
             stopQrPolling();
             sessionToken = authData.token;
             currentUserId = authData.user_id || "";
@@ -3892,10 +4014,14 @@
             }
 
             if (authData.action_proof) {
-                const ttl = isVolatile ? 14000000 : 45000;
-                cachedActionProof = { token: authData.action_proof, expiresAt: Date.now() + ttl };
+                // Salva e riutilizza la scadenza reale 4h della prova delegata in sessionStorage (BUG-19)
+                const realExp = isVolatile
+                    ? (Number(authData.action_proof_expires_at) || (Date.now() + 14400000))
+                    : (Date.now() + 90000);
+                cachedActionProof = { token: authData.action_proof, expiresAt: realExp };
                 if (isVolatile) {
                     sessionStorage.setItem("orbis_delegated_proof", authData.action_proof);
+                    sessionStorage.setItem("orbis_delegated_proof_exp", String(realExp));
                 }
             }
 
@@ -3912,16 +4038,22 @@
 
             enterConsoleMode(false);
 
-            if (pendingExternalQrParam) {
+            if (pendingExternalQrParam && !isVolatile) {
                 const qrToProcess = pendingExternalQrParam;
                 pendingExternalQrParam = "";
                 setTimeout(() => processScannedQrPayload(qrToProcess), 350);
             }
         }
 
-        function logoutSession(reasonMessage = "", clearDeviceBinding = false) {
+        function logoutSession(reasonMessage = "", clearDeviceBinding = false, skipServerRevoke = false) {
+            qrInitReqSeq++;
             stopQrPolling();
+            closeActiveGlassModal(false);
             clearNotification();
+
+            const tokenToRevoke = sessionToken;
+            const proofToRevoke = cachedActionProof.token;
+
             sessionToken = "";
             sessionMode = "persistent";
             cachedActionProof = { token: "", expiresAt: 0 };
@@ -3934,6 +4066,20 @@
                 localStorage.removeItem("orbis_selected_site_id");
             }
             sessionStorage.clear();
+
+            // Revoca lato server il JWT e l'eventuale delegated_qr_proof (BUG-46)
+            if (!skipServerRevoke && tokenToRevoke) {
+                fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/logout`, {
+                    method: "POST",
+                    headers: {
+                        ...DEFAULT_HEADERS,
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${tokenToRevoke}`
+                    },
+                    body: JSON.stringify({ action_proof: proofToRevoke || null })
+                }, 6000).catch(() => {});
+            }
+
             document.getElementById("volatile-session-banner").style.display = "none";
             document.getElementById("console-screen").style.display = "none";
             document.getElementById("auth-screen").style.display = "flex";
@@ -3953,7 +4099,8 @@
                 ...(options.headers || {}),
                 "Authorization": `Bearer ${sessionToken}`
             };
-            const res = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
+            const timeoutMs = options.timeoutMs || getEndpointTimeoutMs(endpoint);
+            const res = await fetchWithTimeout(`${API_BASE_URL}${endpoint}`, { ...options, headers }, timeoutMs);
             if (res.status === 401) {
                 const errCodeHeader = (res.headers.get("X-Error-Code") || "").toUpperCase();
                 let detailText = "";
@@ -3971,11 +4118,11 @@
 
                 if (isDeviceRevoked) {
                     const reason = "Questo dispositivo è stato disconnesso o rimosso dall'account.";
-                    logoutSession(reason, true);
+                    logoutSession(reason, true, true);
                     throw new Error(reason);
                 } else {
                     const reason = "Sessione scaduta per sicurezza. Tocca 'Entra con Passkey Biometrica / PIN' per rientrare.";
-                    logoutSession(reason, false);
+                    logoutSession(reason, false, true);
                     throw new Error(reason);
                 }
             }
@@ -4001,8 +4148,14 @@
             document.getElementById("console-screen").style.display = "flex";
             updatePwaInstallUi();
 
-            document.getElementById("volatile-session-banner").style.display =
-                sessionMode === "volatile" ? "block" : "none";
+            const isVolatile = (sessionMode === "volatile");
+            document.getElementById("volatile-session-banner").style.display = isVolatile ? "block" : "none";
+
+            // In sessione ospite temporanea nasconde i pulsanti di gestione dispositivi/inviti QR (BUG-21)
+            const pairBtn = document.getElementById("btn-header-pair-device");
+            const devBtn = document.getElementById("btn-header-manage-devices");
+            if (pairBtn) pairBtn.style.display = isVolatile ? "none" : "inline-flex";
+            if (devBtn) devBtn.style.display = isVolatile ? "none" : "inline-flex";
 
             if (forcePasskeyPrompt) {
                 document.getElementById("passkey-setup-banner").style.display = "block";
@@ -4011,12 +4164,12 @@
             await loadUserSitesList();
             if (selectedSiteId && sessionToken) {
                 await Promise.all([
-                    fetchUserStatus(),
-                    loadSiteSections("index.html")
+                    fetchUserStatus(selectedSiteId),
+                    loadSiteSections("index.html", selectedSiteId)
                 ]);
             }
 
-            if (pendingExternalQrParam && sessionToken) {
+            if (pendingExternalQrParam && sessionToken && !isVolatile) {
                 const qrToProcess = pendingExternalQrParam;
                 pendingExternalQrParam = "";
                 setTimeout(() => processScannedQrPayload(qrToProcess), 350);
@@ -4061,6 +4214,40 @@
             }
         }
 
+        function resetSiteTransientForms() {
+            // Pulisce l'editor Store aperto, st_item_id e tutte le bozze testo/foto cambiando sito (BUG-38)
+            closeStoreItemForm();
+            const stForm = document.getElementById("store-item-form");
+            if (stForm) stForm.reset();
+            const stItemId = document.getElementById("st_item_id");
+            if (stItemId) stItemId.value = "";
+            const stFileLbl = document.getElementById("st-chosen-file-label");
+            if (stFileLbl) stFileLbl.innerText = "";
+            const stExistingBox = document.getElementById("st-existing-image-box");
+            if (stExistingBox) stExistingBox.style.display = "none";
+            const stSearch = document.getElementById("store-search-input");
+            if (stSearch) stSearch.value = "";
+
+            const instrText = document.getElementById("instruction_text");
+            if (instrText) instrText.value = "";
+            const imgGal = document.getElementById("image_input_gallery");
+            if (imgGal) imgGal.value = "";
+            const imgCam = document.getElementById("image_input_camera");
+            if (imgCam) imgCam.value = "";
+            const chosenLbl = document.getElementById("chosen-file-label");
+            if (chosenLbl) chosenLbl.innerText = "";
+            document.querySelectorAll("#action-pills-grid .action-pill.selected").forEach(p => p.classList.remove("selected"));
+
+            const consultIn = document.getElementById("consult-input-text");
+            if (consultIn) consultIn.value = "";
+
+            cachedSiteHtmlFiles = ["index.html"];
+            activeGuidedTargetPage = "index.html";
+            cachedStoreItems = [];
+            cachedStoreLocations = {};
+            cachedStoreHistory = [];
+        }
+
         async function onSwitchSite(newSiteId) {
             selectedSiteId = newSiteId;
             auditJustCompletedNow = false;
@@ -4068,10 +4255,11 @@
             if (sessionMode === "persistent") {
                 localStorage.setItem("orbis_selected_site_id", selectedSiteId);
             }
+            resetSiteTransientForms();
             closeAllDrawers();
             await Promise.all([
-                fetchUserStatus(),
-                loadSiteSections("index.html")
+                fetchUserStatus(newSiteId),
+                loadSiteSections("index.html", newSiteId)
             ]);
         }
 
@@ -4101,14 +4289,14 @@
             if (!hasInit) {
                 list.push({
                     id: "init",
-                    commit_sha: "",
+                    commit_sha: cachedInitialCommitSha || "",
                     timestamp: "Stato Base",
                     pages: ["index.html"],
                     section: "SYSTEM",
                     kind: "init",
                     summary: "Versione principale iniziale fornita — Stato originale del sito prima di qualsiasi modifica.",
                     short_title: "Versione Iniziale",
-                    is_virtual_init: true
+                    is_virtual_init: !cachedInitialCommitSha
                 });
             }
 
@@ -4165,9 +4353,11 @@
 
             const isInitial = item.id === "init" || item.kind === "init";
             if (!item.commit_sha || idx === 0) {
-                const alreadyMsg = isInitial
+                const alreadyMsg = (isInitial && idx === 0)
                     ? "Sei già sulla versione principale iniziale del sito: non è stata ancora applicata alcuna modifica."
-                    : "Il sito si trova già esattamente su questa versione.";
+                    : (!item.commit_sha
+                        ? "L'impronta SHA della versione iniziale non è disponibile per questo sito."
+                        : "Il sito si trova già esattamente su questa versione.");
                 showGlassModal({
                     title: "📌 Versione Già Attiva",
                     message: alreadyMsg,
@@ -4180,6 +4370,7 @@
         });
 
         async function triggerHistoricalRestore(commitSha, timestampLabel, titleLabel = "") {
+            const reqSiteId = selectedSiteId;
             const labelRef = titleLabel ? `${titleLabel} (${timestampLabel})` : timestampLabel;
             const confirmed = await showGlassModal({
                 title: "⏪ Ripristino Versione Precedente",
@@ -4188,12 +4379,12 @@
                 cancelText: "Annulla",
                 isDanger: true
             });
-            if (!confirmed) return;
+            if (!confirmed || reqSiteId !== selectedSiteId) return;
 
             try {
                 const actionProof = await obtainActionProof();
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
+                formData.append("site_id", reqSiteId);
                 formData.append("commit_sha", commitSha);
                 if (actionProof) formData.append("action_proof", actionProof);
 
@@ -4202,19 +4393,23 @@
                     body: formData
                 });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     auditJustCompletedNow = false;
                     showNotification(`✅ ${data.message}`, true);
                     document.getElementById("rollback-box").style.display = "none";
                     await Promise.all([
-                        fetchUserStatus(),
-                        loadSiteSections("index.html")
+                        fetchUserStatus(reqSiteId),
+                        loadSiteSections(activeGuidedTargetPage, reqSiteId)
                     ]);
                 } else {
                     showNotification(`⚠️ ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
             }
         }
 
@@ -4274,11 +4469,14 @@
             container.style.display = "block";
         }
 
-        async function fetchUserStatus() {
-            if (!selectedSiteId) return;
+        async function fetchUserStatus(targetSiteId = selectedSiteId) {
+            const reqSiteId = targetSiteId || selectedSiteId;
+            if (!reqSiteId) return;
             try {
-                const res = await apiFetch(`/api/v1/user-status?site_id=${encodeURIComponent(selectedSiteId)}`);
+                const res = await apiFetch(`/api/v1/user-status?site_id=${encodeURIComponent(reqSiteId)}`);
                 const data = await parseApiJson(res);
+                // Ignora risposte obsolete se l'utente ha cambiato sito nel frattempo (BUG-30)
+                if (reqSiteId !== selectedSiteId) return;
 
                 if (data.status === "success") {
                     document.getElementById("console-main-title").innerText = "SiteMaster Console Orbis";
@@ -4352,6 +4550,7 @@
                     renderConsultantChat();
 
                     cachedModHistory = data.mod_history || [];
+                    cachedInitialCommitSha = data.initial_commit_sha || "";
                     cachedRollbackInfo = {
                         count: data.rollback_count || 0,
                         limit: data.rollback_limit || 20
@@ -4374,8 +4573,10 @@
                     }
                 }
             } catch (err) {
-                console.error("Errore telemetria:", err);
-                document.getElementById("tele-audit").innerText = "❌ Errore";
+                if (reqSiteId === selectedSiteId) {
+                    console.error("Errore telemetria:", err);
+                    document.getElementById("tele-audit").innerText = "❌ Errore";
+                }
             }
         }
 
@@ -4410,13 +4611,14 @@
         /* ============================================================== */
         async function triggerDailyAudit() {
             if (currentTier === "base") return;
+            const reqSiteId = selectedSiteId;
             const btn = document.getElementById("btn-run-audit");
 
             btn.disabled = true;
             btn.innerHTML = "<span>⏳ Scansione strutturale in corso... Non chiudere la pagina, può volerci fino a 1 minuto.</span>";
 
             const formData = new FormData();
-            formData.append("site_id", selectedSiteId);
+            formData.append("site_id", reqSiteId);
 
             try {
                 const res = await apiFetch("/api/v1/run-audit", {
@@ -4424,6 +4626,7 @@
                     body: formData
                 });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
 
                 if (data.status === "success") {
                     isTodayAuditDone = true;
@@ -4434,12 +4637,14 @@
                         data.fix_prompt || "",
                         data.audit_datetime || ""
                     );
-                    fetchUserStatus();
+                    fetchUserStatus(reqSiteId);
                 } else {
                     showNotification(`⚠️ ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = "<span>Avvia Scansione Strutturale</span>";
@@ -4478,6 +4683,14 @@
         /* ============================================================== */
         /* 8. DRAWER 2: PERSONALIZZA SITO & CONSULENZA SITO (CHAT FLASH)  */
         /* ============================================================== */
+        function updateGuidedPageWrapperVisibility() {
+            const mode = document.getElementById("edit_mode_select")?.value || "intelligent";
+            const pageWrap = document.getElementById("guided-page-wrapper");
+            if (pageWrap) {
+                pageWrap.style.display = (mode === "guided" && cachedSiteHtmlFiles.length > 1) ? "block" : "none";
+            }
+        }
+
         function onEditModeChange(mode) {
             const editorForm = document.getElementById("editor-form");
             const consultWrapper = document.getElementById("consultant-wrapper");
@@ -4487,6 +4700,7 @@
             if (mode === "consultant") {
                 editorForm.style.display = "none";
                 consultWrapper.style.display = "flex";
+                updateGuidedPageWrapperVisibility();
                 renderConsultantChat();
                 return;
             }
@@ -4501,6 +4715,12 @@
                 guidedWrapper.style.display = "none";
                 pillsWrapper.style.display = "none";
             }
+            updateGuidedPageWrapperVisibility();
+        }
+
+        async function onGuidedTargetPageChange(newPage) {
+            activeGuidedTargetPage = newPage || "index.html";
+            await loadSiteSections(activeGuidedTargetPage, selectedSiteId);
         }
 
         function renderConsultantChat() {
@@ -4514,6 +4734,7 @@
             const hasActiveConversation = Array.isArray(consultState.messages) && consultState.messages.length > 0 && !consultState.closed;
             if (finishBtn) {
                 finishBtn.style.display = hasActiveConversation ? "inline-block" : "none";
+                finishBtn.disabled = isConsultantSending;
             }
 
             if (!box) return;
@@ -4578,7 +4799,8 @@
         });
 
         async function finishConsultantSession(prefillText = "") {
-            if (!selectedSiteId) return;
+            if (!selectedSiteId || isConsultantSending) return;
+            const reqSiteId = selectedSiteId;
             const btn = document.getElementById("btn-finish-consult");
             if (btn) btn.disabled = true;
 
@@ -4586,9 +4808,11 @@
                 const res = await apiFetch("/api/v1/consultant/finish", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ site_id: selectedSiteId })
+                    body: JSON.stringify({ site_id: reqSiteId })
                 });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     consultState = {
                         count: data.consult_count ?? consultState.count,
@@ -4608,9 +4832,11 @@
                     showNotification(`⚠️ ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
             } finally {
-                if (btn) btn.disabled = false;
+                if (btn) btn.disabled = isConsultantSending;
             }
         }
 
@@ -4650,7 +4876,7 @@
                     if (edBtn) {
                         const item = list[parseInt(edBtn.dataset.chistEditor, 10)];
                         if (item && item.ready_prompt) {
-                            document.getElementById("glass-modal-overlay").style.display = "none";
+                            closeActiveGlassModal(false);
                             document.getElementById("edit_mode_select").value = "intelligent";
                             onEditModeChange("intelligent");
                             const textarea = document.getElementById("instruction_text");
@@ -4665,12 +4891,17 @@
                     if (resBtn) {
                         const item = list[parseInt(resBtn.dataset.chistResume, 10)];
                         if (item) {
-                            document.getElementById("glass-modal-overlay").style.display = "none";
+                            closeActiveGlassModal(false);
                             const baseSummary = item.ready_prompt || item.handoff_summary || item.topic || "";
-                            const inputEl = document.getElementById("consult-input-text");
-                            if (inputEl) {
-                                inputEl.value = `Riprendiamo questa consulenza:\n${baseSummary}`;
-                                inputEl.focus();
+                            // Se la sessione attiva era chiusa al 25° msg, la archivia/riapre prima di scrivere nella textarea (BUG-38)
+                            if (consultState.closed) {
+                                await finishConsultantSession(baseSummary);
+                            } else {
+                                const inputEl = document.getElementById("consult-input-text");
+                                if (inputEl) {
+                                    inputEl.value = `Riprendiamo questa consulenza:\n${baseSummary}`;
+                                    inputEl.focus();
+                                }
                             }
                         }
                     }
@@ -4681,12 +4912,17 @@
         }
 
         async function sendConsultantMessage() {
+            if (isConsultantSending) return;
             const inputEl = document.getElementById("consult-input-text");
             const btn = document.getElementById("btn-send-consult");
+            const finishBtn = document.getElementById("btn-finish-consult");
             const msgText = (inputEl?.value || "").trim();
             if (!msgText || !selectedSiteId) return;
 
+            const reqSiteId = selectedSiteId;
+            isConsultantSending = true;
             btn.disabled = true;
+            if (finishBtn) finishBtn.disabled = true;  // Disabilitato mentre l'invio chat è in corso (BUG-50)
             btn.innerHTML = "<span>⏳ Il consulente sta scrivendo...</span>";
 
             const tempMessages = [...consultState.messages, { role: "user", text: msgText }];
@@ -4699,11 +4935,13 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        site_id: selectedSiteId,
+                        site_id: reqSiteId,
                         message: msgText
                     })
                 });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     consultState.count = data.consult_count ?? consultState.count;
                     consultState.limit = data.consult_limit ?? consultState.limit;
@@ -4722,26 +4960,48 @@
                     showNotification(`⚠️ ${data.message}`, false);
                 }
             } catch (err) {
-                consultState.messages.pop();
-                renderConsultantChat();
-                inputEl.value = msgText;
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    consultState.messages.pop();
+                    renderConsultantChat();
+                    inputEl.value = msgText;
+                    showNotification(`❌ ${err.message}`, false);
+                }
             } finally {
+                isConsultantSending = false;
                 btn.disabled = false;
+                if (finishBtn) finishBtn.disabled = false;
                 btn.innerHTML = "<span>Invia al Consulente</span>";
             }
         }
 
-        async function loadSiteSections(targetFile = "index.html") {
-            if (!selectedSiteId) return;
+        async function loadSiteSections(targetFile = "index.html", targetSiteId = selectedSiteId) {
+            const reqSiteId = targetSiteId || selectedSiteId;
+            if (!reqSiteId) return;
             const sectionSelect = document.getElementById("target_section");
+            const pageSelect = document.getElementById("target_page_select");
 
             try {
-                const url = `/api/v1/get-sections?site_id=${encodeURIComponent(selectedSiteId)}&target_file=${encodeURIComponent(targetFile)}`;
+                const url = `/api/v1/get-sections?site_id=${encodeURIComponent(reqSiteId)}&target_file=${encodeURIComponent(targetFile)}`;
                 const res = await apiFetch(url);
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
 
                 if (data.status === "success") {
+                    cachedSiteHtmlFiles = Array.isArray(data.files) && data.files.length > 0 ? data.files : ["index.html"];
+                    activeGuidedTargetPage = data.current_file || cachedSiteHtmlFiles[0] || "index.html";
+
+                    if (pageSelect) {
+                        pageSelect.innerHTML = "";
+                        cachedSiteHtmlFiles.forEach(f => {
+                            const opt = document.createElement("option");
+                            opt.value = f;
+                            opt.textContent = f;
+                            if (f === activeGuidedTargetPage) opt.selected = true;
+                            pageSelect.appendChild(opt);
+                        });
+                    }
+                    updateGuidedPageWrapperVisibility();
+
                     cachedSectionsData = (data.sections || []).filter(sec => sec.id !== "AUTO");
                     sectionSelect.innerHTML = "";
 
@@ -4759,8 +5019,10 @@
                     });
                 }
             } catch (err) {
-                console.error("Errore caricamento sezioni:", err);
-                sectionSelect.innerHTML = '<option value="AUTO" selected>Non specificato (se non sei sicuro cosa mettere lascia non specificato)</option>';
+                if (reqSiteId === selectedSiteId) {
+                    console.error("Errore caricamento sezioni:", err);
+                    sectionSelect.innerHTML = '<option value="AUTO" selected>Non specificato (se non sei sicuro cosa mettere lascia non specificato)</option>';
+                }
             }
         }
 
@@ -4783,10 +5045,11 @@
                 return;
             }
             const file = activeInput.files[0];
-            if (!file.type.startsWith("image/")) {
+            const lowName = (file.name || "").toLowerCase();
+            if (!file.type.startsWith("image/") || file.type === "image/svg+xml" || lowName.endsWith(".svg") || lowName.endsWith(".heic") || lowName.endsWith(".heif")) {
                 activeInput.value = "";
                 label.innerText = "";
-                showNotification("⚠️ Seleziona un file immagine valido.", false);
+                showNotification("⚠️ Formato non supportato: carica una foto JPG, PNG o WebP.", false);
                 return;
             }
             if (file.size > MAX_IMAGE_BYTES) {
@@ -4809,6 +5072,7 @@
         document.getElementById("editor-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             clearNotification();
+            const reqSiteId = selectedSiteId;
             const submitBtn = document.getElementById("btn-submit-edit");
             const rollbackBox = document.getElementById("rollback-box");
 
@@ -4824,10 +5088,14 @@
                 const isGuided = (editMode === "guided");
                 const rawSectionVal = document.getElementById("target_section").value || "AUTO";
                 const targetSection = isGuided ? rawSectionVal : "AUTO";
+                // Passa la pagina attiva reale in Modifica Guidata su siti multipagina (BUG-19)
+                const targetPageToSend = isGuided
+                    ? (document.getElementById("target_page_select")?.value || activeGuidedTargetPage || "index.html")
+                    : "index.html";
 
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
-                formData.append("target_page", "index.html");
+                formData.append("site_id", reqSiteId);
+                formData.append("target_page", targetPageToSend);
                 formData.append("target_section", targetSection);
 
                 if (isGuided) {
@@ -4850,6 +5118,7 @@
                     body: formData
                 });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
 
                 if (data.status === "success") {
                     auditJustCompletedNow = false;
@@ -4867,37 +5136,64 @@
                     document.querySelectorAll("#action-pills-grid .action-pill.selected").forEach(p => p.classList.remove("selected"));
 
                     await Promise.all([
-                        fetchUserStatus(),
-                        loadSiteSections("index.html")
+                        fetchUserStatus(reqSiteId),
+                        loadSiteSections(activeGuidedTargetPage, reqSiteId)
                     ]);
                 } else {
                     showNotification(`🛑 ${data.message || "Errore durante l'applicazione."}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = "<span>Applica Modifiche</span>";
             }
         });
 
+        function setRollbackButtonsDisabled(disabled) {
+            const cBtn = document.getElementById("btn-confirm-mod");
+            const rBtn = document.getElementById("btn-rollback-mod");
+            if (cBtn) cBtn.disabled = disabled;
+            if (rBtn) rBtn.disabled = disabled;
+        }
+
         async function triggerConfirm() {
+            if (rollbackConfirmInFlight) return;  // Blocco anti doppio-clic (BUG-30)
+            const reqSiteId = selectedSiteId;
+            rollbackConfirmInFlight = true;
+            setRollbackButtonsDisabled(true);
+
             const formData = new FormData();
-            formData.append("site_id", selectedSiteId);
+            formData.append("site_id", reqSiteId);
             try {
                 const res = await apiFetch("/api/v1/confirm-modification", {
                     method: "POST",
                     body: formData
                 });
                 const data = await parseApiJson(res);
-                showNotification(`✅ ${data.message}`, true);
-                document.getElementById("rollback-box").style.display = "none";
+                if (reqSiteId !== selectedSiteId) return;
+                if (data.status === "success") {
+                    showNotification(`✅ ${data.message}`, true);
+                    document.getElementById("rollback-box").style.display = "none";
+                } else {
+                    showNotification(`⚠️ ${data.message}`, false);
+                    document.getElementById("rollback-box").style.display = "none";
+                }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
+            } finally {
+                rollbackConfirmInFlight = false;
+                setRollbackButtonsDisabled(false);
             }
         }
 
         async function triggerRollback() {
+            if (rollbackConfirmInFlight) return;  // Blocco anti doppio-clic (BUG-30)
+            const reqSiteId = selectedSiteId;
             const confirmed = await showGlassModal({
                 title: "🔄 Ripristino Versione Precedente",
                 message: "Vuoi annullare l'ultima modifica pubblicata e ripristinare il codice precedente?",
@@ -4905,12 +5201,15 @@
                 cancelText: "Annulla",
                 isDanger: true
             });
-            if (!confirmed) return;
+            if (!confirmed || reqSiteId !== selectedSiteId) return;
+
+            rollbackConfirmInFlight = true;
+            setRollbackButtonsDisabled(true);
 
             try {
                 const actionProof = await obtainActionProof();
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
+                formData.append("site_id", reqSiteId);
                 if (actionProof) formData.append("action_proof", actionProof);
 
                 const res = await apiFetch("/api/v1/rollback", {
@@ -4918,19 +5217,26 @@
                     body: formData
                 });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     auditJustCompletedNow = false;
                     showNotification(`🔄 ${data.message}`, true);
                     document.getElementById("rollback-box").style.display = "none";
                     await Promise.all([
-                        fetchUserStatus(),
-                        loadSiteSections("index.html")
+                        fetchUserStatus(reqSiteId),
+                        loadSiteSections(activeGuidedTargetPage, reqSiteId)
                     ]);
                 } else {
                     showNotification(`⚠️ ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
+            } finally {
+                rollbackConfirmInFlight = false;
+                setRollbackButtonsDisabled(false);
             }
         }
 
@@ -4938,6 +5244,7 @@
         /* 9. DRAWER 1: STATISTICHE SITO E PRODOTTI (UNIFICATE)           */
         /* ============================================================== */
         async function loadAnalytics() {
+            const reqSiteId = selectedSiteId;
             const unlocked = document.getElementById("analytics-unlocked-content");
             const errBox = document.getElementById("analytics-error-content");
             const refreshBtn = document.getElementById("btn-refresh-analytics");
@@ -4950,8 +5257,9 @@
             }
 
             try {
-                const res = await apiFetch(`/api/v1/analytics/stats?site_id=${encodeURIComponent(selectedSiteId)}`);
+                const res = await apiFetch(`/api/v1/analytics/stats?site_id=${encodeURIComponent(reqSiteId)}`);
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
 
                 if (data.status === "success") {
                     const viewsToday = data.views_today || 0;
@@ -5029,10 +5337,12 @@
                     unlocked.style.display = "block";
                 }
             } catch (err) {
-                console.error("Errore analytics:", err);
-                unlocked.style.display = "none";
-                document.getElementById("analytics-error-msg").innerText = err.message || "Impossibile caricare le statistiche.";
-                errBox.style.display = "block";
+                if (reqSiteId === selectedSiteId) {
+                    console.error("Errore analytics:", err);
+                    unlocked.style.display = "none";
+                    document.getElementById("analytics-error-msg").innerText = err.message || "Impossibile caricare le statistiche.";
+                    errBox.style.display = "block";
+                }
             } finally {
                 if (refreshBtn) {
                     refreshBtn.disabled = false;
@@ -5069,8 +5379,9 @@
             }
         }
 
-        async function loadStoreCatalog() {
-            if (currentTier !== "pro") return;
+        async function loadStoreCatalog(targetSiteId = selectedSiteId) {
+            const reqSiteId = targetSiteId || selectedSiteId;
+            if (currentTier !== "pro" || !reqSiteId) return;
             const unlocked = document.getElementById("store-unlocked-content");
             const locked = document.getElementById("store-locked-content");
             const errBox = document.getElementById("store-error-content");
@@ -5078,8 +5389,9 @@
             errBox.style.display = "none";
 
             try {
-                const res = await apiFetch(`/api/v1/store/catalog?site_id=${encodeURIComponent(selectedSiteId)}`);
+                const res = await apiFetch(`/api/v1/store/catalog?site_id=${encodeURIComponent(reqSiteId)}`);
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
 
                 if (data.status === "success") {
                     if (data.site_domain) currentDomain = data.site_domain;
@@ -5108,7 +5420,7 @@
                     }
 
                     renderFilteredStoreItems();
-                    loadStoreHistory();
+                    loadStoreHistory(reqSiteId);
 
                     unlocked.style.display = "block";
                     locked.style.display = "none";
@@ -5117,6 +5429,7 @@
                     locked.style.display = "block";
                 }
             } catch (err) {
+                if (reqSiteId !== selectedSiteId) return;
                 if (err.status === 403 || (err.payload && err.payload.status === "locked")) {
                     unlocked.style.display = "none";
                     locked.style.display = "block";
@@ -5129,14 +5442,17 @@
             }
         }
 
-        async function loadStoreHistory() {
-            if (currentTier !== "pro" || !selectedSiteId) return;
+        async function loadStoreHistory(targetSiteId = selectedSiteId) {
+            const reqSiteId = targetSiteId || selectedSiteId;
+            if (currentTier !== "pro" || !reqSiteId) return;
             const container = document.getElementById("store-history-container");
             if (!container) return;
 
             try {
-                const res = await apiFetch(`/api/v1/store/history?site_id=${encodeURIComponent(selectedSiteId)}`);
+                const res = await apiFetch(`/api/v1/store/history?site_id=${encodeURIComponent(reqSiteId)}`);
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     cachedStoreHistory = data.recent || [];
                     const archiveCount = data.archive_count || 0;
@@ -5172,13 +5488,16 @@
                     }
                 }
             } catch (err) {
-                container.innerHTML = `<div style="text-align:center; padding:14px; font-size:12px; color:#fb7185;">Errore caricamento cronologia Store: ${escapeHtml(err.message)}</div>`;
+                if (reqSiteId === selectedSiteId) {
+                    container.innerHTML = `<div style="text-align:center; padding:14px; font-size:12px; color:#fb7185;">Errore caricamento cronologia Store: ${escapeHtml(err.message)}</div>`;
+                }
             }
         }
 
         document.getElementById("store-history-container").addEventListener("click", async (e) => {
             const btn = e.target.closest("button[data-store-restore-id]");
-            if (!btn) return;
+            if (!btn || storeQuickActionInFlight) return;
+            const reqSiteId = selectedSiteId;
             const histId = btn.dataset.storeRestoreId;
             const itemName = btn.dataset.storeRestoreName || "Articolo";
 
@@ -5188,12 +5507,15 @@
                 confirmText: "Sì, Ripristina Articolo",
                 cancelText: "Annulla"
             });
-            if (!confirmed) return;
+            if (!confirmed || reqSiteId !== selectedSiteId) return;
+
+            storeQuickActionInFlight = true;
+            btn.disabled = true;
 
             try {
                 const actionProof = await obtainActionProof();
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
+                formData.append("site_id", reqSiteId);
                 formData.append("history_id", histId);
                 if (actionProof) formData.append("action_proof", actionProof);
 
@@ -5202,17 +5524,24 @@
                     body: formData
                 });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     showNotification(`✅ ${data.message}`, true);
                     await Promise.all([
-                        loadStoreCatalog(),
-                        fetchUserStatus()
+                        loadStoreCatalog(reqSiteId),
+                        fetchUserStatus(reqSiteId)
                     ]);
                 } else {
                     showNotification(`⚠️ ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
+            } finally {
+                storeQuickActionInFlight = false;
+                btn.disabled = false;
             }
         });
 
@@ -5247,7 +5576,7 @@
                 const [fPage, fSec] = filterVal.split("::");
                 filtered = filtered.filter(it =>
                     (it.page || "index.html") === fPage &&
-                    (it.section || "default").toLowerCase() === fSec.toLowerCase()
+                    ((it.section || "default").toLowerCase() === "default" || (it.section || "default").toLowerCase() === fSec.toLowerCase())
                 );
             }
 
@@ -5318,34 +5647,46 @@
             } else if (action === "save-price") {
                 const card = btn.closest(".catalog-item-card");
                 const priceInput = card ? card.querySelector(".price-input-small") : null;
-                if (priceInput) quickSaveStorePrice(itemId, priceInput.value);
+                if (priceInput) quickSaveStorePrice(itemId, priceInput.value, btn);
             } else if (action === "toggle-stock") {
                 const nextInStock = btn.dataset.nextStock === "true";
-                quickToggleStoreStock(itemId, nextInStock);
+                quickToggleStoreStock(itemId, nextInStock, btn);
             } else if (action === "delete") {
-                deleteStoreItem(itemId);
+                deleteStoreItem(itemId, btn);
             }
         });
 
-        function populateStoreLocationSelects(targetPage = "index.html", targetSection = "default") {
+        function syncStoreStockSelectWithQty() {
+            // Sincronizza automaticamente il select Disponibile/Esaurito quando l'utente modifica stock_qty (BUG-29)
+            const qtyVal = document.getElementById("st_stock_qty").value.trim();
+            const stockSel = document.getElementById("st_in_stock");
+            if (qtyVal !== "") {
+                const n = parseInt(qtyVal, 10);
+                if (!isNaN(n)) {
+                    stockSel.value = n > 0 ? "true" : "false";
+                }
+            }
+        }
+
+        function populateStoreLocationSelects(targetPage = "index.html", targetSection = "") {
             const pageSelect = document.getElementById("st_page");
             const pages = Object.keys(cachedStoreLocations);
-            if (!pages.includes("index.html") && pages.length === 0) pages.push("index.html");
-            if (targetPage && !pages.includes(targetPage)) pages.push(targetPage);
+            if (pages.length === 0) pages.push("index.html");
+            const effectivePage = (targetPage && pages.includes(targetPage)) ? targetPage : pages[0];
 
             pageSelect.innerHTML = "";
             pages.forEach(p => {
                 const opt = document.createElement("option");
                 opt.value = p;
                 opt.textContent = p;
-                if (p === targetPage) opt.selected = true;
+                if (p === effectivePage) opt.selected = true;
                 pageSelect.appendChild(opt);
             });
 
             populateStoreSectionSelect(pageSelect.value, targetSection);
         }
 
-        function populateStoreSectionSelect(pagePath, targetSection = "default") {
+        function populateStoreSectionSelect(pagePath, targetSection = "") {
             const secSelect = document.getElementById("st_section");
             const blocks = cachedStoreLocations[pagePath] || [];
 
@@ -5359,24 +5700,31 @@
                 return;
             }
 
+            // Se esistono blocchi reali e targetSection è vuoto o "default", preseleziona blocks[0].id senza creare un'opzione fittizia "default" (BUG-35)
+            const normTarget = (targetSection || "").trim().toLowerCase();
             let foundMatch = false;
-            blocks.forEach(b => {
+
+            blocks.forEach((b) => {
                 const opt = document.createElement("option");
                 opt.value = b.id;
                 opt.textContent = b.label;
-                if (b.id.toLowerCase() === (targetSection || "").toLowerCase()) {
+                if (normTarget && normTarget !== "default" && b.id.toLowerCase() === normTarget) {
                     opt.selected = true;
                     foundMatch = true;
                 }
                 secSelect.appendChild(opt);
             });
 
-            if (!foundMatch && targetSection) {
-                const fallbackOpt = document.createElement("option");
-                fallbackOpt.value = targetSection;
-                fallbackOpt.textContent = "Catalogo Principale";
-                fallbackOpt.selected = true;
-                secSelect.appendChild(fallbackOpt);
+            if (!foundMatch) {
+                if (!normTarget || normTarget === "default") {
+                    secSelect.options[0].selected = true;
+                } else {
+                    const fallbackOpt = document.createElement("option");
+                    fallbackOpt.value = targetSection;
+                    fallbackOpt.textContent = targetSection;
+                    fallbackOpt.selected = true;
+                    secSelect.appendChild(fallbackOpt);
+                }
             }
         }
 
@@ -5408,7 +5756,8 @@
                     const [fPage, fSec] = activeFilter.split("::");
                     populateStoreLocationSelects(fPage, fSec);
                 } else {
-                    populateStoreLocationSelects("index.html", "default");
+                    const firstStorePage = Object.keys(cachedStoreLocations)[0] || "index.html";
+                    populateStoreLocationSelects(firstStorePage, "");
                 }
             } else {
                 const item = cachedStoreItems.find(x => x.id === itemId);
@@ -5422,7 +5771,7 @@
                 document.getElementById("st_in_stock").value = String(Boolean(item.in_stock));
                 document.getElementById("st_priority").value = item.priority || "normal";
                 document.getElementById("st_release_date").value = item.release_date || "";
-                populateStoreLocationSelects(item.page || "index.html", item.section || "default");
+                populateStoreLocationSelects(item.page || "index.html", item.section || "");
                 document.getElementById("st_hidden").value = String(Boolean(item.hidden));
                 document.getElementById("st_description").value = item.description || "";
 
@@ -5445,15 +5794,16 @@
             e.preventDefault();
             clearNotification();
 
+            const reqSiteId = selectedSiteId;
             const priceVal = parseFloat(document.getElementById("st_price").value);
             const discountRaw = document.getElementById("st_discount_price").value.trim();
             const discountVal = discountRaw !== "" ? parseFloat(discountRaw) : null;
 
-            if (isNaN(priceVal) || priceVal < 0) {
+            if (!Number.isFinite(priceVal) || priceVal < 0) {
                 showNotification("⚠️ Inserisci un prezzo di listino valido (>= 0).", false);
                 return;
             }
-            if (discountVal !== null && (isNaN(discountVal) || discountVal <= 0 || discountVal >= priceVal)) {
+            if (discountVal !== null && (!Number.isFinite(discountVal) || discountVal <= 0 || discountVal >= priceVal)) {
                 showNotification("⚠️ Il prezzo scontato deve essere maggiore di 0 e inferiore al prezzo di listino.", false);
                 return;
             }
@@ -5468,7 +5818,7 @@
                 const existingId = document.getElementById("st_item_id").value.trim();
 
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
+                formData.append("site_id", reqSiteId);
                 if (existingId) formData.append("item_id", existingId);
 
                 formData.append("name", itemName);
@@ -5497,83 +5847,112 @@
                     body: formData
                 });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
+                    // Nessun activateRollbackBanner() sulle operazioni Store (usano la Cronologia Store dedicata — BUG-10)
                     showNotification(`✅ ${data.message}`, true);
-                    activateRollbackBanner();
                     closeStoreItemForm();
                     await Promise.all([
-                        loadStoreCatalog(),
-                        fetchUserStatus()
+                        loadStoreCatalog(reqSiteId),
+                        fetchUserStatus(reqSiteId)
                     ]);
                 } else {
                     showNotification(`🛑 ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = "<span>Salva Prodotto</span>";
             }
         });
 
-        async function quickSaveStorePrice(itemId, rawPrice) {
+        async function quickSaveStorePrice(itemId, rawPrice, triggerBtn = null) {
+            if (storeQuickActionInFlight) return;  // Blocco anti doppio-clic (BUG-30)
             const parsedPrice = parseFloat(rawPrice);
-            if (isNaN(parsedPrice) || parsedPrice < 0) {
+            if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
                 showNotification("⚠️ Inserisci un prezzo valido (>= 0).", false);
                 return;
             }
+
+            const reqSiteId = selectedSiteId;
+            storeQuickActionInFlight = true;
+            if (triggerBtn) triggerBtn.disabled = true;
+
             try {
                 const actionProof = await obtainActionProof();
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
+                formData.append("site_id", reqSiteId);
                 formData.append("item_id", itemId);
                 formData.append("price", String(parsedPrice));
                 if (actionProof) formData.append("action_proof", actionProof);
 
                 const res = await apiFetch("/api/v1/store/save-item", { method: "POST", body: formData });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     showNotification(`✅ ${data.message}`, true);
-                    activateRollbackBanner();
                     await Promise.all([
-                        loadStoreCatalog(),
-                        fetchUserStatus()
+                        loadStoreCatalog(reqSiteId),
+                        fetchUserStatus(reqSiteId)
                     ]);
                 } else {
                     showNotification(`🛑 ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
+            } finally {
+                storeQuickActionInFlight = false;
+                if (triggerBtn) triggerBtn.disabled = false;
             }
         }
 
-        async function quickToggleStoreStock(itemId, nextInStock) {
+        async function quickToggleStoreStock(itemId, nextInStock, triggerBtn = null) {
+            if (storeQuickActionInFlight) return;  // Blocco anti doppio-clic (BUG-30)
+            const reqSiteId = selectedSiteId;
+            storeQuickActionInFlight = true;
+            if (triggerBtn) triggerBtn.disabled = true;
+
             try {
                 const actionProof = await obtainActionProof();
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
+                formData.append("site_id", reqSiteId);
                 formData.append("item_id", itemId);
                 formData.append("in_stock", String(nextInStock));
                 if (actionProof) formData.append("action_proof", actionProof);
 
                 const res = await apiFetch("/api/v1/store/save-item", { method: "POST", body: formData });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     showNotification(`✅ ${data.message}`, true);
-                    activateRollbackBanner();
                     await Promise.all([
-                        loadStoreCatalog(),
-                        fetchUserStatus()
+                        loadStoreCatalog(reqSiteId),
+                        fetchUserStatus(reqSiteId)
                     ]);
                 } else {
                     showNotification(`🛑 ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
+            } finally {
+                storeQuickActionInFlight = false;
+                if (triggerBtn) triggerBtn.disabled = false;
             }
         }
 
-        async function deleteStoreItem(itemId) {
+        async function deleteStoreItem(itemId, triggerBtn = null) {
+            if (storeQuickActionInFlight) return;
+            const reqSiteId = selectedSiteId;
             const confirmed = await showGlassModal({
                 title: "🗑️ Elimina Articolo",
                 message: "Eliminare definitivamente questo articolo dal catalogo e dal sito?",
@@ -5581,35 +5960,48 @@
                 cancelText: "Annulla",
                 isDanger: true
             });
-            if (!confirmed) return;
+            if (!confirmed || reqSiteId !== selectedSiteId) return;
+
+            storeQuickActionInFlight = true;
+            if (triggerBtn) triggerBtn.disabled = true;
 
             try {
                 const actionProof = await obtainActionProof();
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
+                formData.append("site_id", reqSiteId);
                 formData.append("item_id", itemId);
                 if (actionProof) formData.append("action_proof", actionProof);
 
                 const res = await apiFetch("/api/v1/store/delete-item", { method: "POST", body: formData });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     showNotification(`✅ ${data.message}`, true);
-                    activateRollbackBanner();
+                    if (document.getElementById("st_item_id")?.value === itemId) {
+                        closeStoreItemForm();
+                    }
                     await Promise.all([
-                        loadStoreCatalog(),
-                        fetchUserStatus()
+                        loadStoreCatalog(reqSiteId),
+                        fetchUserStatus(reqSiteId)
                     ]);
                 } else {
                     showNotification(`🛑 ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
+            } finally {
+                storeQuickActionInFlight = false;
+                if (triggerBtn) triggerBtn.disabled = false;
             }
         }
 
         document.getElementById("store-settings-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             clearNotification();
+            const reqSiteId = selectedSiteId;
             const btn = document.getElementById("btn-save-store-settings");
             btn.disabled = true;
             btn.innerHTML = "<span>⏳ Applicazione regole al sito...</span>";
@@ -5617,7 +6009,7 @@
             try {
                 const actionProof = await obtainActionProof();
                 const formData = new FormData();
-                formData.append("site_id", selectedSiteId);
+                formData.append("site_id", reqSiteId);
                 formData.append("sort_mode", document.getElementById("set_sort_mode").value);
                 formData.append("new_badge_days", document.getElementById("set_new_days").value);
                 formData.append("low_stock_threshold", document.getElementById("set_low_thresh").value);
@@ -5625,18 +6017,21 @@
 
                 const res = await apiFetch("/api/v1/store/settings", { method: "POST", body: formData });
                 const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
                 if (data.status === "success") {
                     showNotification(`✅ ${data.message}`, true);
-                    activateRollbackBanner();
                     await Promise.all([
-                        loadStoreCatalog(),
-                        fetchUserStatus()
+                        loadStoreCatalog(reqSiteId),
+                        fetchUserStatus(reqSiteId)
                     ]);
                 } else {
                     showNotification(`🛑 ${data.message}`, false);
                 }
             } catch (err) {
-                showNotification(`❌ ${err.message}`, false);
+                if (reqSiteId === selectedSiteId) {
+                    showNotification(`❌ ${err.message}`, false);
+                }
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = "<span>Applica Regole al Sito</span>";
