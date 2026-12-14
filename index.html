@@ -15,10 +15,10 @@
     <style>
         :root {
             --bg-deep: #1e2636;
-            --surface-glass: rgba(15, 23, 42, 0.90);
+            --surface-glass: rgba(13, 20, 36, 0.90);
             --surface-glass-strong: rgba(13, 20, 36, 0.98);
             --surface-glass-border: rgba(148, 163, 184, 0.24);
-            --surface-hover: rgba(30, 41, 59, 0.95);
+            --surface-hover: rgba(26, 38, 62, 0.95);
             --primary-blue: #2563eb;
             --primary-royal: #3b82f6;
             --primary-deep-accent: #60a5fa;
@@ -47,11 +47,12 @@
             background-image:
                 radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.14) 0%, transparent 48%),
                 radial-gradient(circle at 85% 35%, rgba(124, 58, 237, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 50% 92%, rgba(15, 23, 42, 0.28) 0%, transparent 55%);
+                radial-gradient(circle at 50% 92%, rgba(15, 23, 42, 0.30) 0%, transparent 55%);
             background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
-            padding: 16px;
+            min-height: 100dvh;
+            padding: 14px 16px 8px;
             display: flex;
             flex-direction: column;
         }
@@ -65,148 +66,6 @@
             flex-direction: column;
         }
 
-       /* Adattamento Tablet Verticale e Schermi Medi (768px - 1023px): accesso più ampio e card 2x2 bilanciate */
-        @media (min-width: 768px) {
-            body {
-                padding: 24px 28px;
-            }
-            .app-container {
-                max-width: 100%;
-            }
-            #auth-screen {
-                flex: 1;
-                justify-content: center;
-                margin-top: 0 !important;
-                gap: 18px;
-            }
-            .auth-card {
-                max-width: 680px;
-                margin: 0 auto;
-                width: 100%;
-                padding: 40px 38px !important;
-                border-radius: 22px;
-                box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
-            }
-            .auth-logo-row h1 {
-                font-size: 30px !important;
-            }
-            .auth-logo-row p {
-                font-size: 15px !important;
-            }
-            .auth-tab-btn {
-                padding: 13px 12px !important;
-                font-size: 14px !important;
-            }
-            .btn-passkey-login {
-                padding: 20px 18px !important;
-                font-size: 16px !important;
-            }
-            .brand-header {
-                padding: 16px 20px;
-            }
-            .brand-titles h1 {
-                font-size: 24px !important;
-                letter-spacing: -0.2px;
-            }
-            .hub-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 16px !important;
-            }
-            .hub-card {
-                padding: 26px 20px !important;
-            }
-            .hub-card h3 {
-                font-size: 16px;
-            }
-            .hub-card span {
-                font-size: 12.5px;
-                white-space: normal;
-                line-height: 1.35;
-            }
-        }
-
-        /* Ottimizzazione Tablet Orizzontale & Desktop PC (1024px+): schermata di accesso più presente e hub pieno */
-        @media (min-width: 1024px) {
-            body {
-                padding: 22px 32px;
-            }
-            .app-container {
-                max-width: 1400px;
-            }
-            #auth-screen {
-                gap: 20px;
-            }
-            .auth-card {
-                max-width: 760px;
-                padding: 44px 44px !important;
-            }
-            .auth-logo-row h1 {
-                font-size: 33px !important;
-            }
-            .auth-logo-row p {
-                font-size: 15.5px !important;
-            }
-            .btn-pwa-install {
-                padding: 11px 20px;
-                font-size: 13px;
-            }
-            #console-screen {
-                flex: 1;
-                justify-content: space-between;
-                padding-bottom: 14px;
-            }
-            .brand-header {
-                padding: 16px 22px;
-                margin-bottom: 16px;
-            }
-            .brand-titles h1 {
-                font-size: 26px !important;
-            }
-            .site-switcher-bar {
-                padding: 13px 16px;
-                margin-bottom: 16px;
-            }
-            .telemetry-card {
-                padding: 18px 20px;
-                margin-bottom: 18px;
-            }
-            .tele-item {
-                padding: 12px 8px;
-            }
-            .visits-summary-strip {
-                padding: 11px 14px;
-                font-size: 12px;
-            }
-            .hub-grid {
-                grid-template-columns: repeat(4, 1fr) !important;
-                gap: 18px !important;
-                flex: 1;
-                align-items: stretch;
-                margin-bottom: 16px;
-            }
-            .hub-card {
-                justify-content: center;
-                padding: 32px 20px !important;
-                min-height: 215px;
-            }
-            .hub-icon-wrapper {
-                width: 58px;
-                height: 58px;
-                font-size: 28px;
-                margin-bottom: 14px;
-            }
-            .hub-card h3 {
-                font-size: 16.5px;
-                margin-bottom: 5px;
-            }
-            .hub-card span {
-                font-size: 13px;
-            }
-            .consult-msg {
-                max-width: 72% !important;
-            }
-        }
-        
         /* ============================================================== */
         /* SCHERMATA AUTENTICAZIONE (PASSKEY • DUAL-QR • 1° ACCESSO)      */
         /* ============================================================== */
@@ -214,17 +73,21 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
-            margin-top: 24px;
+            margin-top: auto;
+            margin-bottom: auto;
+            padding: 6px 0 12px;
+            width: 100%;
             animation: fadeIn 0.3s ease-out forwards;
         }
 
         .auth-card {
             background: var(--surface-glass);
             border: 1px solid var(--surface-glass-border);
-            border-radius: 18px;
-            padding: 26px 20px;
+            border-radius: 20px;
+            padding: 28px 20px;
+            width: 100%;
             backdrop-filter: blur(14px);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 18px 44px rgba(3, 7, 18, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         .auth-logo-row {
@@ -233,7 +96,7 @@
         }
 
         .auth-logo-row h1 {
-            font-size: 23px;
+            font-size: 24px;
             font-weight: 800;
             letter-spacing: -0.3px;
             color: var(--ice-title-color);
@@ -241,7 +104,7 @@
         }
 
         .auth-logo-row p {
-            font-size: 13px;
+            font-size: 13.5px;
             color: var(--text-muted);
             margin-top: 6px;
             line-height: 1.45;
@@ -251,55 +114,75 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            background: rgba(0, 0, 0, 0.42);
-            padding: 4px;
-            border-radius: 10px;
+            background: rgba(3, 7, 18, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 5px;
+            border-radius: 12px;
             margin-bottom: 18px;
         }
 
         .auth-tab-btn {
-            padding: 9px 6px;
-            border: none;
-            border-radius: 8px;
+            padding: 11px 6px;
+            border: 1px solid transparent;
+            border-radius: 9px;
             background: transparent;
             color: var(--text-muted);
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.15s;
         }
 
         .auth-tab-btn.active {
-            background: rgba(29, 78, 216, 0.42);
+            background: rgba(29, 78, 216, 0.44);
             color: #ffffff;
-            border: 1px solid rgba(59, 130, 246, 0.45);
+            border-color: rgba(59, 130, 246, 0.48);
+            box-shadow: 0 2px 10px rgba(29, 78, 216, 0.22);
+        }
+
+        #auth-panel-passkey {
+            padding: 18px 0 14px;
+        }
+
+        #auth-panel-passkey > p {
+            font-size: 13.5px !important;
+            margin-bottom: 18px !important;
+        }
+
+        #auth-panel-first {
+            padding: 6px 0 4px;
         }
 
         .btn-passkey-login {
             width: 100%;
-            padding: 15px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(59, 130, 246, 0.45);
-            background: linear-gradient(135deg, rgba(29, 78, 216, 0.42), rgba(30, 41, 59, 0.85));
+            padding: 18px 16px;
+            border-radius: 13px;
+            border: 1px solid rgba(59, 130, 246, 0.48);
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.48), rgba(30, 41, 59, 0.88));
             color: #ffffff;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            box-shadow: 0 6px 20px rgba(29, 78, 216, 0.25);
+            box-shadow: 0 8px 24px rgba(29, 78, 216, 0.28);
             transition: all 0.15s;
         }
 
-        .btn-passkey-login:active { transform: scale(0.98); }
+        .btn-passkey-login:hover {
+            border-color: rgba(96, 165, 250, 0.72);
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.36);
+        }
+
+        .btn-passkey-login:active { transform: scale(0.985); }
 
         .qr-mode-switch {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .qr-mode-btn {
@@ -325,7 +208,7 @@
             background: rgba(6, 9, 17, 0.82);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 14px;
-            padding: 16px;
+            padding: 14px;
             text-align: center;
         }
 
@@ -334,17 +217,17 @@
             align-items: center;
             justify-content: center;
             background: #ffffff;
-            padding: 12px;
+            padding: 11px;
             border-radius: 12px;
-            margin: 8px auto 10px;
+            margin: 6px auto 8px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-            min-width: 196px;
-            min-height: 196px;
+            min-width: 190px;
+            min-height: 190px;
         }
 
         .qr-short-code-box {
-            margin: 8px auto 12px;
-            padding: 9px 12px;
+            margin: 6px auto 10px;
+            padding: 8px 12px;
             border-radius: 10px;
             background: rgba(29, 78, 216, 0.14);
             border: 1px dashed rgba(59, 130, 246, 0.45);
@@ -378,7 +261,7 @@
             border-radius: 20px;
             background: rgba(29, 78, 216, 0.22);
             color: var(--primary-deep-accent);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .qr-token-fallback-row {
@@ -386,12 +269,12 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
         .privacy-zero-note {
             margin-top: 16px;
-            font-size: 11px;
+            font-size: 11.5px;
             color: var(--text-hint);
             text-align: center;
             line-height: 1.45;
@@ -401,7 +284,7 @@
         .auth-pwa-install-strip {
             display: flex;
             justify-content: center;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .btn-pwa-install {
@@ -409,20 +292,21 @@
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 9px 16px;
-            border-radius: 20px;
-            border: 1px solid rgba(59, 130, 246, 0.35);
-            background: rgba(29, 78, 216, 0.14);
+            padding: 10px 18px;
+            border-radius: 22px;
+            border: 1px solid rgba(59, 130, 246, 0.38);
+            background: rgba(15, 23, 42, 0.65);
             color: #93c5fd;
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
+            backdrop-filter: blur(8px);
             transition: all 0.15s;
         }
 
         .btn-pwa-install:hover {
-            background: rgba(29, 78, 216, 0.26);
-            border-color: rgba(59, 130, 246, 0.55);
+            background: rgba(29, 78, 216, 0.28);
+            border-color: rgba(59, 130, 246, 0.58);
         }
 
         /* ============================================================== */
@@ -449,7 +333,7 @@
         .brand-header {
             margin-bottom: 14px;
             padding: 13px 14px;
-            background: linear-gradient(135deg, rgba(23, 35, 58, 0.65) 0%, rgba(13, 20, 36, 0.88) 100%);
+            background: linear-gradient(135deg, rgba(23, 35, 58, 0.72) 0%, rgba(13, 20, 36, 0.92) 100%);
             border: 1px solid var(--surface-glass-border);
             border-radius: 16px;
             backdrop-filter: blur(12px);
@@ -839,11 +723,16 @@
             backdrop-filter: blur(12px);
         }
 
+        .hub-card:hover {
+            border-color: rgba(96, 165, 250, 0.42);
+            background: var(--surface-hover);
+        }
+
         .hub-card:active { transform: scale(0.97); }
 
         .hub-card.active {
             border-color: var(--primary-royal);
-            background: linear-gradient(135deg, rgba(29, 78, 216, 0.28), rgba(13, 20, 36, 0.9));
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.28), rgba(13, 20, 36, 0.92));
             box-shadow: 0 0 16px rgba(59, 130, 246, 0.22);
         }
 
@@ -978,12 +867,12 @@
 
         select, textarea, input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="search"] {
             width: 100%;
-            padding: 11px 13px;
+            padding: 12px 14px;
             border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.12);
             background: rgba(6, 9, 17, 0.88);
             color: var(--text-main);
-            font-size: 13px;
+            font-size: 13.5px;
             outline: none;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
@@ -1257,12 +1146,12 @@
         /* Pulsanti d'Azione */
         .btn-glow-primary {
             width: 100%;
-            padding: 13px;
+            padding: 14px;
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
             background: linear-gradient(135deg, var(--primary-blue) 0%, #1e40af 100%);
             color: #ffffff;
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 700;
             cursor: pointer;
             box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
@@ -1841,10 +1730,11 @@
             text-align: center;
         }
 
-        /* Footer Istituzionale */
+        /* Footer Istituzionale Sempre Ancorato al Margine Minimo Inferiore */
         .app-footer {
             margin-top: auto;
-            padding-top: 18px;
+            padding-top: 10px;
+            padding-bottom: 2px;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             text-align: center;
             font-size: 11.5px;
@@ -1852,7 +1742,7 @@
         }
 
         .app-footer a {
-            color: #3b82f6;
+            color: #60a5fa;
             text-decoration: none;
             font-weight: 700;
         }
@@ -1861,11 +1751,249 @@
             text-decoration: underline;
         }
 
-        /* Ottimizzazione compatta SOLO su smartphone */
-        @media (max-width: 600px) {
+        /* ============================================================== */
+        /* RESPONSIVE: TABLET, DESKTOP PC & SMARTPHONE (IN FONDO AL CSS)  */
+        /* ============================================================== */
+
+        /* Tablet Verticale e Schermi Medi (768px - 1023px) */
+        @media (min-width: 768px) {
             body {
-                padding: 12px;
+                padding: 18px 28px 8px;
             }
+            .app-container {
+                max-width: 100%;
+            }
+            #auth-screen {
+                margin-top: clamp(6px, 2vh, 22px);
+                margin-bottom: auto;
+                padding: 4px 0 12px;
+                gap: 16px;
+            }
+            .auth-card {
+                max-width: 860px;
+                margin: 0 auto;
+                width: 100%;
+                padding: 34px 42px;
+                border-radius: 22px;
+            }
+            .auth-logo-row {
+                margin-bottom: 18px;
+            }
+            .auth-logo-row h1 {
+                font-size: 30px;
+            }
+            .auth-logo-row p {
+                font-size: 14.5px;
+            }
+            .auth-tab-btn {
+                padding: 12px 12px;
+                font-size: 13.5px;
+            }
+            #auth-panel-passkey {
+                padding: 14px 0 10px;
+            }
+            .btn-passkey-login {
+                padding: 19px 20px;
+                font-size: 15.5px;
+            }
+            .brand-header {
+                padding: 15px 18px;
+            }
+            .brand-titles h1 {
+                font-size: 23px;
+                letter-spacing: -0.2px;
+            }
+            .hub-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+            .hub-card {
+                padding: 24px 18px;
+            }
+            .hub-card h3 {
+                font-size: 15.5px;
+            }
+            .hub-card span {
+                font-size: 12.5px;
+                white-space: normal;
+                line-height: 1.35;
+            }
+        }
+
+        /* Tablet Orizzontale & Desktop PC (1024px+): card larga, alta il giusto, margine top ridotto e footer al minimo sotto */
+        @media (min-width: 1024px) {
+            body {
+                padding: 16px 34px 8px;
+            }
+            .app-container {
+                max-width: 1380px;
+            }
+            #auth-screen {
+                margin-top: clamp(4px, 1.6vh, 18px);
+                margin-bottom: auto;
+                padding: 2px 0 10px;
+                gap: 16px;
+            }
+            .auth-card {
+                max-width: 1080px;
+                padding: 34px 56px;
+                border-radius: 22px;
+            }
+            .auth-logo-row {
+                margin-bottom: 18px;
+            }
+            .auth-logo-row h1 {
+                font-size: 34px;
+            }
+            .auth-logo-row p {
+                font-size: 15px;
+            }
+            .auth-tabs {
+                margin-bottom: 16px;
+                padding: 5px;
+            }
+            .auth-tab-btn {
+                padding: 12px 14px;
+                font-size: 14px;
+            }
+            #auth-panel-passkey {
+                padding: 14px 0 10px;
+            }
+            #auth-panel-passkey > p {
+                font-size: 14.5px !important;
+                margin-bottom: 18px !important;
+            }
+            .btn-passkey-login {
+                padding: 19px 24px;
+                font-size: 16px;
+                border-radius: 14px;
+            }
+            /* Mantiene il blocco QR compatto in verticale su PC così QR + Codice + Copia/Rigenera restano tutti visibili */
+            .qr-mode-switch {
+                margin-bottom: 10px;
+            }
+            .qr-stage-box {
+                padding: 12px 20px;
+            }
+            .qr-svg-frame {
+                padding: 10px;
+                margin: 4px auto 6px;
+                min-width: 182px;
+                min-height: 182px;
+            }
+            .qr-short-code-box {
+                margin: 4px auto 8px;
+                padding: 7px 14px;
+            }
+            .privacy-zero-note {
+                margin-top: 14px;
+                font-size: 12px;
+            }
+            .btn-pwa-install {
+                padding: 10px 20px;
+                font-size: 12.5px;
+            }
+            #console-screen {
+                flex: 1;
+                justify-content: space-between;
+                padding-bottom: 12px;
+            }
+            .brand-header {
+                padding: 16px 22px;
+                margin-bottom: 16px;
+            }
+            .brand-titles h1 {
+                font-size: 26px;
+            }
+            .site-switcher-bar {
+                padding: 13px 16px;
+                margin-bottom: 16px;
+            }
+            .telemetry-card {
+                padding: 18px 20px;
+                margin-bottom: 18px;
+            }
+            .tele-item {
+                padding: 12px 8px;
+            }
+            .visits-summary-strip {
+                padding: 11px 14px;
+                font-size: 12px;
+            }
+            .hub-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 18px;
+                flex: 1;
+                align-items: stretch;
+                margin-bottom: 16px;
+            }
+            .hub-card {
+                justify-content: center;
+                padding: 32px 20px;
+                min-height: 215px;
+            }
+            .hub-icon-wrapper {
+                width: 58px;
+                height: 58px;
+                font-size: 28px;
+                margin-bottom: 14px;
+            }
+            .hub-card h3 {
+                font-size: 16.5px;
+                margin-bottom: 5px;
+            }
+            .hub-card span {
+                font-size: 13px;
+            }
+            .consult-msg {
+                max-width: 72%;
+            }
+        }
+
+        /* Smartphone Verticale (fino a 767px): riduce il vuoto sotto in Passkey e 1° Accesso lasciando il QR intatto e il footer in fondo */
+        @media (max-width: 767px) {
+            body {
+                padding: 12px 14px 8px;
+            }
+            #auth-screen {
+                margin-top: auto;
+                margin-bottom: auto;
+                padding: 6px 0 12px;
+                gap: 16px;
+            }
+            .auth-card {
+                padding: 28px 20px;
+                border-radius: 20px;
+            }
+            #auth-panel-passkey {
+                padding: 24px 0 20px;
+            }
+            #auth-panel-passkey > p {
+                font-size: 14px !important;
+                margin-bottom: 22px !important;
+            }
+            .btn-passkey-login {
+                padding: 20px 16px;
+                font-size: 15px;
+            }
+            #auth-panel-first {
+                padding: 10px 0 6px;
+            }
+            #auth-panel-first .form-row {
+                margin-bottom: 16px;
+            }
+            #auth-panel-first input {
+                padding: 13px 14px;
+                font-size: 14px;
+            }
+            #auth-panel-first #btn-first-access {
+                padding: 15px;
+                font-size: 14.5px;
+            }
+        }
+
+        /* Ottimizzazione compatta Console su schermi piccoli (<= 600px) */
+        @media (max-width: 600px) {
             .brand-header {
                 padding: 10px 10px;
                 gap: 6px;
@@ -1924,9 +2052,11 @@
                 font-size: 10px;
                 letter-spacing: -0.15px;
             }
+            /* Mantiene margin-top: auto così il footer resta fisso in fondo allo schermo e non sale a metà pagina */
             .app-footer {
-                margin-top: 6px;
-                padding-top: 12px;
+                margin-top: auto;
+                padding-top: 10px;
+                padding-bottom: 2px;
                 font-size: 11px;
             }
         }
