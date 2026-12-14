@@ -2106,7 +2106,7 @@
                     <div class="qr-stage-box">
                         <div class="qr-status-pill" id="qr-status-pill">⏳ In attesa di scansione...</div>
                         <p id="qr-mode-desc" style="font-size: 11.5px; color: var(--text-muted); line-height: 1.4; margin-bottom: 4px;">
-                            Inquadra questo QR dal dispositivo già connesso oppure inserisci il codice rapido. Il dispositivo resterà connesso <b>fino a che la finestra dell'applicazione è aperta</b>; nel momento in cui la si chiude il dispositivo non viene più riconosciuto.
+                            Inquadra il QR per associare <b>definitivamente</b> un nuovo dispositivo, in alternativa puoi usare anche il CODICE RAPIDO. Funziona solo su account già connessi.
                         </p>
 
                         <div class="qr-svg-frame" id="qr-svg-container"></div>
@@ -3725,9 +3725,9 @@
 
             const descEl = document.getElementById("qr-mode-desc");
             if (mode === "temp_login") {
-                descEl.innerHTML = 'Inquadra questo QR dal dispositivo già connesso oppure inserisci il codice rapido. Il dispositivo resterà connesso <b>fino a che la finestra dell\'applicazione è aperta</b>; nel momento in cui la si chiude il dispositivo non viene più riconosciuto.';
+                descEl.innerHTML = 'Inquadra il QR per associare <b>temporaneamente</b> un nuovo dispositivo, in alternativa puoi usare anche il CODICE RAPIDO. Funziona solo su account già connessi.';
             } else {
-                descEl.innerHTML = 'Inquadra questo QR dal dispositivo già connesso oppure inserisci il codice rapido per <b>associare permanentemente</b> questo dispositivo. Massimo 5.';
+                descEl.innerHTML = 'Inquadra il QR per associare <b>definitivamente</b> un nuovo dispositivo, in alternativa puoi usare anche il CODICE RAPIDO. Funziona solo su account già connessi.';
             }
             initQrAuthSession();
         }
