@@ -2153,7 +2153,7 @@
             <!-- Pulsante Installazione App (solo nella schermata di Accesso dal browser) -->
             <div class="auth-pwa-install-strip" id="auth-pwa-install-strip">
                 <button type="button" class="btn-pwa-install" onclick="handlePwaInstallClick()">
-                    <span>📲 Installa App sul Dispositivo</span>
+                    <span>📲 installa app</span>
                 </button>
             </div>
         </div>
@@ -2174,7 +2174,7 @@
                 </div>
                 <div class="header-right-actions">
                     <div id="tier-badge" class="tier-badge base">BASE</div>
-                    <button type="button" class="btn-header-icon btn-header-install" id="btn-header-install-pwa" title="Installa App sul Dispositivo" aria-label="Installa App" onclick="handlePwaInstallClick()">
+                    <button type="button" class="btn-header-icon btn-header-install" id="btn-header-install-pwa" title="installa app" aria-label="Installa App" onclick="handlePwaInstallClick()">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
@@ -6213,7 +6213,7 @@
             }
             if (headerBtn) {
                 headerBtn.classList.toggle("installed", installed);
-                headerBtn.title = installed ? "App già installata" : "Installa App sul Dispositivo";
+                headerBtn.title = installed ? "App già installata" : "installa app";
             }
         }
 
