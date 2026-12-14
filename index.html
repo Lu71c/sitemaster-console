@@ -65,10 +65,10 @@
             flex-direction: column;
         }
 
-        /* Adattamento Tablet Verticale e Schermi Medi (768px - 1023px): piena larghezza senza schiacciamenti, 2x2 comodo */
+       /* Adattamento Tablet Verticale e Schermi Medi (768px - 1023px): accesso più ampio e card 2x2 bilanciate */
         @media (min-width: 768px) {
             body {
-                padding: 22px 26px;
+                padding: 24px 28px;
             }
             .app-container {
                 max-width: 100%;
@@ -77,32 +77,35 @@
                 flex: 1;
                 justify-content: center;
                 margin-top: 0 !important;
+                gap: 18px;
             }
             .auth-card {
-                max-width: 580px;
+                max-width: 680px;
                 margin: 0 auto;
                 width: 100%;
-                padding: 36px 34px !important;
+                padding: 40px 38px !important;
+                border-radius: 22px;
+                box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
             }
             .auth-logo-row h1 {
-                font-size: 27px !important;
+                font-size: 30px !important;
             }
             .auth-logo-row p {
-                font-size: 14px !important;
-            }
-            .auth-tab-btn {
-                padding: 12px 10px !important;
-                font-size: 13px !important;
-            }
-            .btn-passkey-login {
-                padding: 18px 16px !important;
                 font-size: 15px !important;
             }
+            .auth-tab-btn {
+                padding: 13px 12px !important;
+                font-size: 14px !important;
+            }
+            .btn-passkey-login {
+                padding: 20px 18px !important;
+                font-size: 16px !important;
+            }
             .brand-header {
-                padding: 15px 18px;
+                padding: 16px 20px;
             }
             .brand-titles h1 {
-                font-size: 23px !important;
+                font-size: 24px !important;
                 letter-spacing: -0.2px;
             }
             .hub-grid {
@@ -110,25 +113,42 @@
                 gap: 16px !important;
             }
             .hub-card {
-                padding: 24px 18px !important;
+                padding: 26px 20px !important;
             }
             .hub-card h3 {
-                font-size: 15px;
+                font-size: 16px;
             }
             .hub-card span {
-                font-size: 12px;
+                font-size: 12.5px;
                 white-space: normal;
                 line-height: 1.35;
             }
         }
 
-        /* Ottimizzazione Tablet Orizzontale & Desktop PC (1024px+): distribuzione piena fino al footer senza spazio vuoto blu */
+        /* Ottimizzazione Tablet Orizzontale & Desktop PC (1024px+): schermata di accesso più presente e hub pieno */
         @media (min-width: 1024px) {
             body {
-                padding: 20px 30px;
+                padding: 22px 32px;
             }
             .app-container {
-                max-width: 1380px;
+                max-width: 1400px;
+            }
+            #auth-screen {
+                gap: 20px;
+            }
+            .auth-card {
+                max-width: 760px;
+                padding: 44px 44px !important;
+            }
+            .auth-logo-row h1 {
+                font-size: 33px !important;
+            }
+            .auth-logo-row p {
+                font-size: 15.5px !important;
+            }
+            .btn-pwa-install {
+                padding: 11px 20px;
+                font-size: 13px;
             }
             #console-screen {
                 flex: 1;
@@ -136,7 +156,7 @@
                 padding-bottom: 14px;
             }
             .brand-header {
-                padding: 16px 20px;
+                padding: 16px 22px;
                 margin-bottom: 16px;
             }
             .brand-titles h1 {
@@ -166,27 +186,27 @@
             }
             .hub-card {
                 justify-content: center;
-                padding: 32px 18px !important;
-                min-height: 210px;
+                padding: 32px 20px !important;
+                min-height: 215px;
             }
             .hub-icon-wrapper {
-                width: 56px;
-                height: 56px;
+                width: 58px;
+                height: 58px;
                 font-size: 28px;
                 margin-bottom: 14px;
             }
             .hub-card h3 {
-                font-size: 16px;
+                font-size: 16.5px;
                 margin-bottom: 5px;
             }
             .hub-card span {
-                font-size: 12.5px;
+                font-size: 13px;
             }
             .consult-msg {
                 max-width: 72% !important;
             }
         }
-
+        
         /* ============================================================== */
         /* SCHERMATA AUTENTICAZIONE (PASSKEY • DUAL-QR • 1° ACCESSO)      */
         /* ============================================================== */
