@@ -2547,6 +2547,187 @@
                 padding: 16px 18px;
             }
         }
+</style>
+
+        /* ============================================================== */
+        /* FASE 1 (ACCESSO): LAYOUT "ACCEDI" & NOTA AGGIORNAMENTI         */
+        /* ============================================================== */
+        #auth-screen:not(:has(#tab-auth-passkey.active)) .auth-maintenance-note {
+            display: none !important;
+        }
+
+        .auth-maintenance-note {
+            width: 100%;
+            margin-top: auto;
+            margin-bottom: auto;
+            background: linear-gradient(135deg, rgba(17, 27, 48, 0.88) 0%, rgba(13, 20, 36, 0.95) 100%);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            border-radius: 18px;
+            padding: 18px 20px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 14px 32px rgba(3, 7, 18, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .auth-maint-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 5px 13px;
+            border-radius: 20px;
+            background: rgba(37, 99, 235, 0.22);
+            border: 1px solid rgba(96, 165, 250, 0.36);
+            color: #93c5fd;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            margin-bottom: 10px;
+        }
+
+        .auth-maint-badge svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            flex-shrink: 0;
+        }
+
+        .auth-maint-text {
+            font-size: 13.5px;
+            color: #e2e8f0;
+            line-height: 1.58;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .auth-maint-text b {
+            color: #93c5fd;
+            font-weight: 700;
+        }
+
+        /* Smartphone: card più alta sullo schermo e nota centrata nel vuoto sotto */
+        @media (max-width: 767px) {
+            #auth-screen:has(#tab-auth-passkey.active) {
+                flex: 1;
+                margin-top: 0;
+                margin-bottom: 0;
+                padding: clamp(16px, 3.4vh, 32px) 0 12px;
+                gap: 16px;
+            }
+            .auth-maintenance-note {
+                padding: 18px 18px;
+                border-radius: 18px;
+            }
+            .auth-maint-badge {
+                font-size: 12px;
+                margin-bottom: 9px;
+            }
+            .auth-maint-text {
+                font-size: 13.8px;
+                line-height: 1.56;
+            }
+        }
+
+        /* Allineamento larghezza su fascia intermedia 768px - 1023px */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .auth-maintenance-note {
+                max-width: 860px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        /* Tablet Verticale: card più alta/ariosa e nota centrata sotto */
+        @media (min-width: 768px) and (max-width: 1023px) and (min-height: 600px) {
+            #auth-screen:has(#tab-auth-passkey.active) {
+                flex: 1;
+                margin-top: 0;
+                margin-bottom: 0;
+                padding: clamp(26px, 4.2vh, 50px) 0 16px;
+                gap: 20px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) .auth-card {
+                max-width: 860px;
+                padding: 46px 44px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) .auth-logo-row {
+                margin-bottom: 24px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) .auth-logo-row h1 {
+                font-size: 33px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) .auth-logo-row p {
+                font-size: 15.5px;
+                margin-top: 8px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) .auth-tabs {
+                margin-bottom: 24px;
+                padding: 6px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) .auth-tab-btn {
+                padding: 14px 14px;
+                font-size: 14.5px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) #auth-panel-passkey {
+                padding: 28px 0 24px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) #auth-panel-passkey > p {
+                font-size: 15.5px !important;
+                margin-bottom: 24px !important;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) .btn-passkey-login {
+                padding: 22px 24px;
+                font-size: 16.5px;
+                border-radius: 15px;
+            }
+            #auth-screen:has(#tab-auth-passkey.active) .privacy-zero-note {
+                margin-top: 22px;
+                font-size: 13px;
+            }
+            .auth-maintenance-note {
+                padding: 24px 32px;
+                border-radius: 20px;
+            }
+            .auth-maint-badge {
+                font-size: 13px;
+                padding: 6px 15px;
+                margin-bottom: 12px;
+            }
+            .auth-maint-text {
+                font-size: 15px;
+                line-height: 1.62;
+            }
+        }
+
+        /* Desktop PC & Tablet Orizzontale: estensione orizzontale completa + scroll naturale se necessario */
+        @media (min-width: 1024px) {
+            #auth-screen:has(#tab-auth-passkey.active) {
+                flex: 1;
+                margin-top: 0;
+                margin-bottom: 0;
+                padding: clamp(8px, 1.8vh, 20px) 0 12px;
+                gap: 16px;
+            }
+            .auth-card {
+                max-width: 100%;
+            }
+            .auth-maintenance-note {
+                max-width: 100%;
+                padding: 20px 44px;
+                border-radius: 20px;
+            }
+            .auth-maint-badge {
+                font-size: 12.5px;
+                padding: 6px 15px;
+                margin-bottom: 10px;
+            }
+            .auth-maint-text {
+                font-size: 14.5px;
+                line-height: 1.6;
+                max-width: 1020px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2635,6 +2816,20 @@
                 <div class="privacy-zero-note">
                     🛡️ <b>Privacy &amp; Sicurezza:</b> Non ti chiediamo mail, numeri o account esterni. Non siamo interessati ai tuoi dati personali.
                 </div>
+            </div>
+
+            <!-- Nota Informativa Manutenzione Settimanale (visibile SOLO nella scheda Accedi) -->
+            <div class="auth-maintenance-note" id="auth-maintenance-note">
+                <div class="auth-maint-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polyline points="12 7 12 12 15.5 14"></polyline>
+                    </svg>
+                    <span>Ciclo di Aggiornamento Settimanale</span>
+                </div>
+                <p class="auth-maint-text">
+                    Per garantire il funzionamento regolare dell'applicazione, la massima sicurezza e l'introduzione costante di nuove migliorie, <b>ogni mercoledì dalle ore 00:00 alle ore 06:00</b> è previsto un ciclo di aggiornamenti programmati. Durante questa fascia oraria notturna la Console potrebbe risultare temporaneamente non disponibile.
+                </p>
             </div>
 
             <!-- Pulsante Installazione App (solo nella schermata di Accesso dal browser) -->
@@ -4300,6 +4495,10 @@
                 document.getElementById(`tab-auth-${t}`).classList.toggle("active", t === tab);
                 document.getElementById(`auth-panel-${t}`).style.display = t === tab ? "block" : "none";
             });
+            const maintNoteEl = document.getElementById("auth-maintenance-note");
+            if (maintNoteEl) {
+                maintNoteEl.style.display = tab === "passkey" ? "" : "none";
+            }
             if (tab === "qr") {
                 initQrAuthSession();
             } else {
