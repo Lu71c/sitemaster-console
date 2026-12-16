@@ -1,4 +1,4 @@
-const CACHE_NAME = "sitemaster-orbis-v2";
+const CACHE_NAME = "sitemaster-orbis-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
