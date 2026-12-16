@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#1e2636">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -51,8 +51,8 @@
             background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
-            min-height: 100dvh;
-            padding: 14px 16px 8px;
+            min-height: 100svh;
+            padding: 14px 16px calc(12px + env(safe-area-inset-bottom, 0px));
             display: flex;
             flex-direction: column;
         }
@@ -451,7 +451,11 @@
             border-color: #f43f5e;
         }
 
-        /* Selettore Multi-Sito (Sempre visibile anche con 1 solo sito) */
+        /* Riga Contesto: Selettore Multi-Sito (3/4 su PC) + Assistente H24 (1/4 su PC) */
+        .top-context-row {
+            display: block;
+        }
+
         .site-switcher-bar {
             display: none;
             margin-bottom: 14px;
@@ -476,6 +480,185 @@
             padding: 8px 10px;
             font-size: 13px;
             font-weight: 600;
+        }
+
+        /* Indicatore Live & Pulsanti Assistente H24 (Desktop/Tablet vs Smartphone) */
+        .concierge-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+            flex-shrink: 0;
+            animation: pulseEmerald 2.2s infinite ease-in-out;
+        }
+
+        @keyframes pulseEmerald {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.88); }
+        }
+
+        .btn-concierge-desktop {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.36);
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.24), rgba(13, 20, 36, 0.94));
+            color: #f8fafc;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 22px rgba(3, 7, 18, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .btn-concierge-desktop svg {
+            width: 17px;
+            height: 17px;
+            color: #93c5fd;
+            flex-shrink: 0;
+        }
+
+        .btn-concierge-desktop:hover {
+            border-color: rgba(96, 165, 250, 0.65);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(18, 28, 48, 0.96));
+            box-shadow: 0 10px 26px rgba(37, 99, 235, 0.26);
+        }
+
+        .btn-concierge-desktop:active {
+            transform: scale(0.985);
+        }
+
+        .concierge-mobile-bar {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            margin-bottom: 12px;
+            border-radius: 13px;
+            border: 1px solid rgba(59, 130, 246, 0.34);
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.22), rgba(13, 20, 36, 0.94));
+            color: #f8fafc;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 20px rgba(3, 7, 18, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.18s ease;
+            text-align: left;
+        }
+
+        .concierge-mobile-bar:hover {
+            border-color: rgba(96, 165, 250, 0.58);
+        }
+
+        .concierge-mobile-bar:active {
+            transform: scale(0.985);
+        }
+
+        .concierge-mobile-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .concierge-mobile-left svg {
+            width: 16px;
+            height: 16px;
+            color: #93c5fd;
+            flex-shrink: 0;
+        }
+
+        .concierge-mobile-right {
+            font-size: 11px;
+            font-weight: 600;
+            color: #93c5fd;
+            white-space: nowrap;
+        }
+
+        /* Finestra in Sovrimpressione Concierge Orbis (Indipendente) */
+        .concierge-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9950;
+            background: rgba(3, 6, 14, 0.84);
+            backdrop-filter: blur(9px);
+            -webkit-backdrop-filter: blur(9px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        .concierge-modal-card {
+            width: 100%;
+            max-width: 560px;
+            max-height: min(88dvh, 700px);
+            background: var(--surface-glass-strong);
+            border: 1px solid rgba(59, 130, 246, 0.38);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .concierge-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .concierge-modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .concierge-modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+        }
+
+        .concierge-h24-pill {
+            font-size: 9.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            color: #34d399;
+            white-space: nowrap;
+        }
+
+        .concierge-chat-box {
+            flex: 1;
+            min-height: 220px;
+            max-height: 410px;
+            overflow-y: auto;
+            background: rgba(6, 9, 17, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
         /* Banner Registrazione Passkey Obbligatoria */
@@ -732,7 +915,7 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
         }
 
         .hub-card {
@@ -839,7 +1022,7 @@
             border: 1px solid var(--surface-glass-border);
             border-radius: 16px;
             padding: 18px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             backdrop-filter: blur(14px);
             animation: fadeIn 0.25s ease-out forwards;
         }
@@ -1341,7 +1524,7 @@
         /* Box Rollback & Convalida */
         #rollback-box {
             display: none;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             padding: 16px;
             border-radius: 14px;
             background: linear-gradient(135deg, rgba(23, 35, 58, 0.9) 0%, rgba(13, 20, 36, 0.96) 100%);
@@ -1652,7 +1835,7 @@
             border-radius: 10px;
             font-size: 13px;
             line-height: 1.5;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             white-space: pre-wrap;
             color: #f1f5f9;
         }
@@ -1781,15 +1964,17 @@
             text-align: center;
         }
 
-        /* Footer Istituzionale Sempre Ancorato al Margine Minimo Inferiore */
+        /* Footer Istituzionale Centrato e Visibile Senza Scroll */
         .app-footer {
             margin-top: auto;
             padding-top: 10px;
-            padding-bottom: 2px;
+            padding-bottom: 4px;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             text-align: center;
             font-size: 11.5px;
+            line-height: 1.4;
             color: var(--text-hint);
+            width: 100%;
         }
 
         .app-footer a {
@@ -1809,7 +1994,7 @@
         /* Tablet Verticale e Schermi Medi (768px - 1023px) */
         @media (min-width: 768px) {
             body {
-                padding: 18px 28px 8px;
+                padding: 18px 28px 10px;
             }
             .app-container {
                 max-width: 100%;
@@ -1854,6 +2039,23 @@
                 font-size: 23px;
                 letter-spacing: -0.2px;
             }
+            .top-context-row {
+                display: grid;
+                grid-template-columns: minmax(0, 2.5fr) minmax(205px, 1fr);
+                gap: 16px;
+                align-items: stretch;
+                margin-bottom: 14px;
+            }
+            .top-context-row .site-switcher-bar {
+                margin-bottom: 0;
+            }
+            .btn-concierge-desktop {
+                display: inline-flex;
+                grid-column: 2;
+            }
+            .concierge-mobile-bar {
+                display: none !important;
+            }
             .hub-grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 16px;
@@ -1879,10 +2081,10 @@
             }
         }
 
-        /* Tablet Orizzontale & Desktop PC (1024px+): card larga, alta il giusto, margine top ridotto e footer al minimo sotto */
+        /* Tablet Orizzontale & Desktop PC (1024px+): Sito Attivo 3/4 + Assistente H24 1/4 allineati alle 4 card */
         @media (min-width: 1024px) {
             body {
-                padding: 16px 34px 8px;
+                padding: 16px 34px 10px;
             }
             .app-container {
                 max-width: 1380px;
@@ -1927,7 +2129,6 @@
                 font-size: 16px;
                 border-radius: 14px;
             }
-            /* Mantiene il blocco QR compatto in verticale su PC così QR + Codice + Copia/Rigenera restano tutti visibili */
             .qr-mode-switch {
                 margin-bottom: 10px;
             }
@@ -1964,9 +2165,23 @@
             .brand-titles h1 {
                 font-size: 26px;
             }
-            .site-switcher-bar {
-                padding: 13px 16px;
+            .top-context-row {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 18px;
+                align-items: stretch;
                 margin-bottom: 16px;
+            }
+            .top-context-row .site-switcher-bar {
+                grid-column: span 3;
+                padding: 13px 16px;
+                margin-bottom: 0;
+            }
+            .btn-concierge-desktop {
+                display: inline-flex;
+                grid-column: 4;
+                padding: 13px 18px;
+                font-size: 14px;
             }
             .telemetry-card {
                 padding: 18px 20px;
@@ -2013,37 +2228,38 @@
             }
         }
 
-        /* Smartphone Verticale (fino a 767px): riduce il vuoto sotto in Passkey e 1° Accesso lasciando il QR intatto e il footer in fondo */
+        /* Smartphone Verticale (fino a 767px): altezza 100svh e footer rialzato centrato senza bisogno di scroll */
         @media (max-width: 767px) {
             body {
-                padding: 12px 14px 8px;
+                min-height: 100svh;
+                padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
             }
             #auth-screen {
                 margin-top: auto;
                 margin-bottom: auto;
-                padding: 6px 0 12px;
-                gap: 16px;
+                padding: 6px 0 10px;
+                gap: 14px;
             }
             .auth-card {
-                padding: 28px 20px;
+                padding: 26px 18px;
                 border-radius: 20px;
             }
             #auth-panel-passkey {
-                padding: 24px 0 20px;
+                padding: 22px 0 18px;
             }
             #auth-panel-passkey > p {
                 font-size: 14px !important;
-                margin-bottom: 22px !important;
+                margin-bottom: 20px !important;
             }
             .btn-passkey-login {
-                padding: 20px 16px;
+                padding: 19px 16px;
                 font-size: 15px;
             }
             #auth-panel-first {
                 padding: 10px 0 6px;
             }
             #auth-panel-first .form-row {
-                margin-bottom: 16px;
+                margin-bottom: 15px;
             }
             #auth-panel-first input {
                 padding: 13px 14px;
@@ -2053,14 +2269,30 @@
                 padding: 15px;
                 font-size: 14.5px;
             }
+            #concierge-input-text {
+                font-size: 16px;
+            }
+            .concierge-modal-card {
+                padding: 15px;
+                max-height: 86dvh;
+            }
+            .app-footer {
+                max-width: 340px;
+                margin-left: auto;
+                margin-right: auto;
+                padding: 8px 6px 6px;
+            }
         }
 
         /* Ottimizzazione compatta Console su schermi piccoli (<= 600px) */
         @media (max-width: 600px) {
+            body {
+                padding: 9px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+            }
             .brand-header {
-                padding: 10px 10px;
+                padding: 9px 10px;
                 gap: 6px;
-                margin-bottom: 10px;
+                margin-bottom: 8px;
             }
             .brand-titles h1 {
                 font-size: 12px;
@@ -2083,48 +2315,64 @@
                 font-size: 11.5px;
             }
             .site-switcher-bar {
-                margin-bottom: 10px;
-                padding: 8px 10px;
+                margin-bottom: 8px;
+                padding: 7px 10px;
             }
             .telemetry-card {
-                padding: 11px 12px;
-                margin-bottom: 12px;
+                padding: 10px 11px;
+                margin-bottom: 10px;
             }
             .telemetry-grid {
-                margin-bottom: 8px;
+                margin-bottom: 7px;
             }
             .visits-summary-strip {
                 font-size: 10.5px;
-                padding: 7px 9px;
-                margin-bottom: 10px;
+                padding: 6px 9px;
+                margin-bottom: 8px;
+            }
+            .mini-log-toggle {
+                margin-top: 9px;
+                padding-top: 7px;
             }
             .hub-grid {
-                gap: 10px;
+                gap: 9px;
                 margin-bottom: 10px;
             }
             .hub-card {
-                padding: 14px 8px;
+                padding: 12px 8px;
             }
             .hub-icon-wrapper {
-                width: 40px;
-                height: 40px;
+                width: 38px;
+                height: 38px;
                 border-radius: 11px;
-                margin-bottom: 8px;
+                margin-bottom: 7px;
             }
             .hub-icon-wrapper svg {
-                width: 19px;
-                height: 19px;
+                width: 18px;
+                height: 18px;
             }
             .hub-card span {
                 font-size: 10px;
                 letter-spacing: -0.15px;
             }
-            /* Mantiene margin-top: auto così il footer resta fisso in fondo allo schermo e non sale a metà pagina */
+            .concierge-mobile-bar {
+                padding: 10px 12px;
+                margin-bottom: 10px;
+            }
+            .concierge-mobile-left {
+                font-size: 12.5px;
+            }
+            .concierge-mobile-right {
+                font-size: 10.5px;
+            }
             .app-footer {
                 margin-top: auto;
-                padding-top: 10px;
-                padding-bottom: 2px;
-                font-size: 11px;
+                max-width: 325px;
+                margin-left: auto;
+                margin-right: auto;
+                padding: 8px 4px 6px;
+                font-size: 10.8px;
+                line-height: 1.38;
             }
         }
     </style>
@@ -2263,10 +2511,21 @@
                 </div>
             </header>
 
-            <!-- Selettore Sito Attivo (Sempre visibile) -->
-            <div class="site-switcher-bar" id="site-switcher-bar">
-                <label for="site-switcher">🌐 Sito Attivo:</label>
-                <select id="site-switcher" onchange="onSwitchSite(this.value)"></select>
+            <!-- Riga Sito Attivo (3/4 su PC) + Pulsante Assistente H24 (1/4 a destra su PC e Tablet) -->
+            <div class="top-context-row">
+                <div class="site-switcher-bar" id="site-switcher-bar">
+                    <label for="site-switcher">🌐 Sito Attivo:</label>
+                    <select id="site-switcher" onchange="onSwitchSite(this.value)"></select>
+                </div>
+
+                <button type="button" class="btn-concierge-desktop" id="btn-concierge-desktop" onclick="openConciergeModal()">
+                    <span class="concierge-live-dot" aria-hidden="true"></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                    </svg>
+                    <span>Assistente H24</span>
+                </button>
             </div>
 
             <!-- Banner Registrazione Passkey Obbligatoria -->
@@ -2482,7 +2741,7 @@
                     <div class="drawer-title">✏️ Personalizza il tuo Sito</div>
                     <button type="button" class="btn-drawer-close-x" title="Chiudi" onclick="closeAllDrawers()">✕</button>
                 </div>
-                <p class="drawer-sub">Con <b>Modifica Intelligente</b> chiedi e l'IA esegue, usa la <b>Modifica Guidata</b> per specificare o apri la <b>Consulenza Sito</b> per progettare, parlare o farti spiegare l'app.</p>
+                <p class="drawer-sub">Con <b>Modifica Intelligente</b> chiedi e l'IA esegue, usa la <b>Modifica Guidata</b> per specificare o apri la <b>Consulenza Sito</b> per progettare nuovi testi e sezioni.</p>
 
                 <div class="form-row">
                     <label for="edit_mode_select">Modalità di Modifica</label>
@@ -2825,12 +3084,55 @@
 
             <!-- Notifiche Dinamiche -->
             <div id="notification-box"></div>
+
+            <!-- Barra Sottile Assistente H24 su Smartphone (sotto le 4 card o sotto la scheda aperta) -->
+            <button type="button" class="concierge-mobile-bar" id="btn-concierge-mobile" onclick="openConciergeModal()">
+                <span class="concierge-mobile-left">
+                    <span class="concierge-live-dot" aria-hidden="true"></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                    </svg>
+                    <span>Assistente H24</span>
+                </span>
+                <span class="concierge-mobile-right">Concierge Orbis &rsaquo;</span>
+            </button>
         </div>
 
         <!-- Footer -->
         <footer class="app-footer">
             L'App si avvale di tecnologia IA in conformità con il GDPR e L'EU-AiAct • Creata da <a href="https://www.theorbisproject.com" target="_blank" rel="noopener">The Orbis Project</a>
         </footer>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- FINESTRA IN SOVRIMPRESSIONE: CONCIERGE ORBIS (ASSISTENTE H24)      -->
+    <!-- ================================================================== -->
+    <div class="concierge-modal-overlay" id="concierge-modal-overlay" aria-hidden="true">
+        <div class="concierge-modal-card" role="dialog" aria-labelledby="concierge-modal-heading">
+            <div class="concierge-modal-header">
+                <div class="concierge-modal-title-wrap">
+                    <span class="concierge-live-dot" aria-hidden="true"></span>
+                    <span class="concierge-modal-title" id="concierge-modal-heading">Concierge Orbis</span>
+                    <span class="concierge-h24-pill">Assistente H24</span>
+                </div>
+                <button type="button" class="btn-drawer-close-x" title="Chiudi" onclick="closeConciergeModal()">✕</button>
+            </div>
+
+            <div class="consult-quota-bar">
+                <span>💬 Messaggi mensili: <b id="concierge-quota-text" style="color:#93c5fd;">0 / 300</b></span>
+                <button type="button" class="small-icon-btn" id="btn-reset-concierge" style="display:none;" onclick="resetConciergeChat()">🧹 Pulisci Chat</button>
+            </div>
+
+            <div class="concierge-chat-box" id="concierge-chat-box"></div>
+
+            <div class="consult-input-row">
+                <textarea id="concierge-input-text" rows="2" maxlength="2500" style="min-height:66px;" placeholder="Scriva qui la Sua domanda per il Concierge Orbis..."></textarea>
+                <button type="button" class="btn-glow-primary" id="btn-send-concierge" onclick="sendConciergeMessage()">
+                    <span>Invia al Concierge</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- ================================================================== -->
@@ -2902,6 +3204,13 @@
             history: []
         };
         let isConsultantSending = false;
+
+        let conciergeState = {
+            count: 0,
+            limit: 300,
+            messages: []
+        };
+        let isConciergeSending = false;
 
         let activeQrMode = "temp_login";
         let activeQrToken = "";
@@ -4220,7 +4529,7 @@
             }
         }
 
-        /* ============================================================== */
+/* ============================================================== */
         /* 5. GESTIONE SESSIONE SINGOLA, REVOCA LOGOUT & API FETCH        */
         /* ============================================================== */
         function completeAuthSuccess(authData) {
@@ -4297,6 +4606,7 @@
         function logoutSession(reasonMessage = "", clearDeviceBinding = false, skipServerRevoke = false) {
             qrInitReqSeq++;
             stopQrPolling();
+            closeConciergeModal();
             closeActiveGlassModal(false);
             clearNotification();
 
@@ -4465,6 +4775,7 @@
 
         function resetSiteTransientForms() {
             // Pulisce l'editor Store aperto, st_item_id e tutte le bozze testo/foto cambiando sito (BUG-38)
+            closeConciergeModal();
             closeStoreItemForm();
             const stForm = document.getElementById("store-item-form");
             if (stForm) stForm.reset();
@@ -4489,6 +4800,8 @@
 
             const consultIn = document.getElementById("consult-input-text");
             if (consultIn) consultIn.value = "";
+            const conciergeIn = document.getElementById("concierge-input-text");
+            if (conciergeIn) conciergeIn.value = "";
 
             cachedSiteHtmlFiles = ["index.html"];
             activeGuidedTargetPage = "index.html";
@@ -4797,6 +5110,14 @@
                         history: Array.isArray(data.consult_history) ? data.consult_history : []
                     };
                     renderConsultantChat();
+
+                    // Aggiorna stato e messaggi del Concierge Orbis (Assistente H24)
+                    conciergeState = {
+                        count: data.concierge_count || 0,
+                        limit: data.concierge_limit || 300,
+                        messages: Array.isArray(data.concierge_messages) ? data.concierge_messages : []
+                    };
+                    renderConciergeChat();
 
                     cachedModHistory = data.mod_history || [];
                     cachedInitialCommitSha = data.initial_commit_sha || "";
@@ -5220,6 +5541,196 @@
                 btn.disabled = false;
                 if (finishBtn) finishBtn.disabled = false;
                 btn.innerHTML = "<span>Invia al Consulente</span>";
+            }
+        }
+
+        /* ============================================================== */
+        /* 8B. ASSISTENTE H24 — FINESTRA SOVRIMPRESSIONE CONCIERGE ORBIS  */
+        /* ============================================================== */
+        function openConciergeModal() {
+            const overlay = document.getElementById("concierge-modal-overlay");
+            if (!overlay) return;
+            renderConciergeChat();
+            overlay.style.display = "flex";
+            overlay.setAttribute("aria-hidden", "false");
+            const box = document.getElementById("concierge-chat-box");
+            if (box) box.scrollTop = box.scrollHeight;
+            setTimeout(() => {
+                if (window.innerWidth >= 768) {
+                    document.getElementById("concierge-input-text")?.focus();
+                }
+            }, 60);
+        }
+
+        function closeConciergeModal() {
+            const overlay = document.getElementById("concierge-modal-overlay");
+            if (!overlay) return;
+            overlay.style.display = "none";
+            overlay.setAttribute("aria-hidden", "true");
+        }
+
+        document.getElementById("concierge-modal-overlay").addEventListener("click", (e) => {
+            if (e.target.id === "concierge-modal-overlay") {
+                closeConciergeModal();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                const sysModal = document.getElementById("glass-modal-overlay");
+                const concModal = document.getElementById("concierge-modal-overlay");
+                if (concModal && concModal.style.display === "flex" && (!sysModal || sysModal.style.display !== "flex")) {
+                    closeConciergeModal();
+                }
+            }
+        });
+
+        document.getElementById("concierge-input-text").addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey && window.innerWidth >= 768) {
+                e.preventDefault();
+                sendConciergeMessage();
+            }
+        });
+
+        function renderConciergeChat() {
+            const quotaEl = document.getElementById("concierge-quota-text");
+            const resetBtn = document.getElementById("btn-reset-concierge");
+            const box = document.getElementById("concierge-chat-box");
+
+            if (quotaEl) quotaEl.innerText = `${conciergeState.count} / ${conciergeState.limit}`;
+
+            const hasMessages = Array.isArray(conciergeState.messages) && conciergeState.messages.length > 0;
+            if (resetBtn) {
+                resetBtn.style.display = hasMessages ? "inline-block" : "none";
+                resetBtn.disabled = isConciergeSending;
+            }
+
+            if (!box) return;
+            box.innerHTML = "";
+
+            const welcomeDiv = document.createElement("div");
+            welcomeDiv.className = "consult-msg assistant";
+            welcomeDiv.innerHTML = `<div class="consult-msg-author">Concierge Orbis</div><div class="consult-msg-text">Buongiorno, sono il Concierge Orbis. Come posso assisterLa oggi nell'uso della Console o nella preparazione di testi, offerte e fotografie per il Suo sito web?</div>`;
+            box.appendChild(welcomeDiv);
+
+            (conciergeState.messages || []).forEach((m) => {
+                const msgDiv = document.createElement("div");
+                const isUser = m.role === "user";
+                msgDiv.className = `consult-msg ${isUser ? "user" : "assistant"}`;
+                msgDiv.innerHTML = `<div class="consult-msg-author">${isUser ? "Tu" : "Concierge Orbis"}</div><div class="consult-msg-text">${escapeHtml(m.text || "")}</div>`;
+                box.appendChild(msgDiv);
+            });
+
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendConciergeMessage() {
+            if (isConciergeSending) return;
+            const inputEl = document.getElementById("concierge-input-text");
+            const btn = document.getElementById("btn-send-concierge");
+            const resetBtn = document.getElementById("btn-reset-concierge");
+            const msgText = (inputEl?.value || "").trim();
+            if (!msgText || !selectedSiteId) return;
+
+            const reqSiteId = selectedSiteId;
+            isConciergeSending = true;
+            btn.disabled = true;
+            if (resetBtn) resetBtn.disabled = true;
+            btn.innerHTML = "<span>⏳ Il Concierge sta rispondendo...</span>";
+
+            conciergeState.messages = [...conciergeState.messages, { role: "user", text: msgText }];
+            renderConciergeChat();
+            inputEl.value = "";
+
+            try {
+                const res = await apiFetch("/api/v1/concierge/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        site_id: reqSiteId,
+                        message: msgText
+                    }),
+                    timeoutMs: 65000
+                });
+                const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
+                if (data.status === "success") {
+                    conciergeState.count = data.concierge_count ?? conciergeState.count;
+                    conciergeState.limit = data.concierge_limit ?? conciergeState.limit;
+                    conciergeState.messages.push({
+                        role: "assistant",
+                        text: data.reply || ""
+                    });
+                    renderConciergeChat();
+                } else {
+                    conciergeState.messages.pop();
+                    renderConciergeChat();
+                    inputEl.value = msgText;
+                    await showGlassModal({
+                        title: "⚠️ Concierge Orbis",
+                        message: data.message || "Impossibile inviare il messaggio.",
+                        confirmText: "OK"
+                    });
+                }
+            } catch (err) {
+                if (reqSiteId === selectedSiteId) {
+                    conciergeState.messages.pop();
+                    renderConciergeChat();
+                    inputEl.value = msgText;
+                    await showGlassModal({
+                        title: "❌ Errore di Connessione",
+                        message: err.message || "Impossibile contattare il Concierge Orbis.",
+                        confirmText: "OK"
+                    });
+                }
+            } finally {
+                isConciergeSending = false;
+                btn.disabled = false;
+                if (resetBtn) resetBtn.disabled = false;
+                btn.innerHTML = "<span>Invia al Concierge</span>";
+            }
+        }
+
+        async function resetConciergeChat() {
+            if (!selectedSiteId || isConciergeSending) return;
+            const reqSiteId = selectedSiteId;
+            const confirmed = await showGlassModal({
+                title: "🧹 Pulisci Chat Concierge",
+                message: "Vuoi svuotare i messaggi visibili in questa finestra per iniziare una nuova conversazione pulita?",
+                confirmText: "Sì, Pulisci Chat",
+                cancelText: "Annulla"
+            });
+            if (!confirmed || reqSiteId !== selectedSiteId) return;
+
+            const resetBtn = document.getElementById("btn-reset-concierge");
+            if (resetBtn) resetBtn.disabled = true;
+
+            try {
+                const res = await apiFetch("/api/v1/concierge/reset", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ site_id: reqSiteId })
+                });
+                const data = await parseApiJson(res);
+                if (reqSiteId !== selectedSiteId) return;
+
+                if (data.status === "success") {
+                    conciergeState.messages = [];
+                    conciergeState.count = data.concierge_count ?? conciergeState.count;
+                    conciergeState.limit = data.concierge_limit ?? conciergeState.limit;
+                    renderConciergeChat();
+                }
+            } catch (err) {
+                if (reqSiteId === selectedSiteId) {
+                    await showGlassModal({
+                        title: "❌ Errore",
+                        message: err.message || "Impossibile pulire la chat.",
+                        confirmText: "OK"
+                    });
+                }
+            } finally {
+                if (resetBtn) resetBtn.disabled = isConciergeSending;
             }
         }
 
