@@ -3127,7 +3127,7 @@
             <div class="concierge-chat-box" id="concierge-chat-box"></div>
 
             <div class="consult-input-row">
-                <textarea id="concierge-input-text" rows="2" maxlength="2500" style="min-height:66px;" placeholder="Scriva qui la Sua domanda per il Concierge Orbis..."></textarea>
+                <textarea id="concierge-input-text" rows="2" maxlength="2500" style="min-height:66px;" placeholder="Parla con il tuo assistente..."></textarea>
                 <button type="button" class="btn-glow-primary" id="btn-send-concierge" onclick="sendConciergeMessage()">
                     <span>Invia al Concierge</span>
                 </button>
@@ -5312,7 +5312,7 @@
 
             const welcomeDiv = document.createElement("div");
             welcomeDiv.className = "consult-msg assistant";
-            welcomeDiv.innerHTML = `<div class="consult-msg-author">Consulente Orbis</div><div class="consult-msg-text">Ciao! Conosco già la struttura del tuo sito. Raccontami cosa vorresti migliorare, aggiornare o aggiungere: definiremo insieme la soluzione migliore e ti preparerò il comando pronto da applicare.</div>`;
+            welcomeDiv.innerHTML = `<div class="consult-msg-author">Consulente Orbis</div><div class="consult-msg-text">Ciao! Sono il consulente Orbis. Posso aiutarti a migliorare il sito e a preparare un prompt da incollare in modifica intelligente? In alternativa, possiamo discutere anche di migliorie che hai in mente di apportare.</div>`;
             box.appendChild(welcomeDiv);
 
             (consultState.messages || []).forEach((m) => {
@@ -5610,7 +5610,7 @@
 
             const welcomeDiv = document.createElement("div");
             welcomeDiv.className = "consult-msg assistant";
-            welcomeDiv.innerHTML = `<div class="consult-msg-author">Concierge Orbis</div><div class="consult-msg-text">Buongiorno, sono il Concierge Orbis. Come posso assisterLa oggi nell'uso della Console o nella preparazione di testi, offerte e fotografie per il Suo sito web?</div>`;
+            welcomeDiv.innerHTML = `<div class="consult-msg-author">Concierge Orbis</div><div class="consult-msg-text">Buongiorno, sono il Concierge Orbis. Come posso esserle utile?</div>`;
             box.appendChild(welcomeDiv);
 
             (conciergeState.messages || []).forEach((m) => {
