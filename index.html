@@ -3671,8 +3671,7 @@
             }
             return data;
         }
-
-        /* ============================================================== */
+/* ============================================================== */
         /* 2. WEBAUTHN PASSKEY (VINCOLO LOCALE + RINOMINA & BIOMETRIA)    */
         /* ============================================================== */
         function b64urlToUint8Array(b64url) {
@@ -3731,7 +3730,13 @@
                 return;
             }
             try {
-                const optRes = await apiFetch("/api/v1/auth/passkey/register-options", { method: "POST" });
+                const deviceLabel = customLabel.trim() || detectDefaultDeviceLabel();
+
+                const optRes = await apiFetch("/api/v1/auth/passkey/register-options", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ device_name: deviceLabel })
+                });
                 const optData = await parseApiJson(optRes);
                 if (optData.status !== "success") {
                     if (isBlockingOnboarding) {
@@ -3765,8 +3770,6 @@
                         attestationObject: bufferToB64url(credential.response.attestationObject)
                     }
                 };
-
-                const deviceLabel = customLabel.trim() || detectDefaultDeviceLabel();
 
                 const verRes = await apiFetch("/api/v1/auth/passkey/register-verify", {
                     method: "POST",
@@ -3957,17 +3960,21 @@
             }
 
             const wasLocallyAuthorized = localStorage.getItem("orbis_device_authorized") === "1";
+            const boundCredId = (localStorage.getItem("orbis_bound_cred_id") || "").trim();
 
             try {
                 const optRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
                     method: "POST",
                     headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
-                    body: JSON.stringify({ user_id: currentUserId || null })
+                    body: JSON.stringify({
+                        user_id: currentUserId || null,
+                        credential_id: (wasLocallyAuthorized && boundCredId) ? boundCredId : null
+                    })
                 });
                 const optData = await parseApiJson(optRes);
                 if (optData.status !== "success") {
                     await showGlassModal({
-                        title: "⚠️ Errore Passkey",
+                        title: optData.code === "DEVICE_REVOKED" ? "🔒 Dispositivo Rimosso" : "⚠️ Errore Passkey",
                         message: optData.message || "Impossibile avviare Passkey."
                     });
                     return;
@@ -3983,11 +3990,10 @@
                 }
 
                 const assertion = await navigator.credentials.get({ publicKey: pubKey });
-                const boundCredId = localStorage.getItem("orbis_bound_cred_id") || "";
                 if (wasLocallyAuthorized && boundCredId && assertion.id !== boundCredId) {
                     await showGlassModal({
                         title: "🛑 Chiave di Altro Dispositivo",
-                        message: "Hai selezionato una Passkey appartenente a un altro dispositivo sincronizzato sul cloud. Associa prima questo dispositivo tramite 'Accesso QR → Aggiungi Dispositivo'."
+                        message: "Hai selezionato una Passkey appartenente a un altro dispositivo sincronizzato sul cloud. Associa prima questo dispositivo tramite 'Associa → Aggiungi Dispositivo'."
                     });
                     return;
                 }
@@ -4018,11 +4024,6 @@
                     localStorage.setItem("orbis_bound_cred_id", assertion.id);
                     completeAuthSuccess(verData);
                 } else {
-                    const msgLower = (verData.message || "").toLowerCase();
-                    if (msgLower.includes("non riconosciuto") || msgLower.includes("revocata")) {
-                        localStorage.removeItem("orbis_device_authorized");
-                        localStorage.removeItem("orbis_bound_cred_id");
-                    }
                     await showGlassModal({
                         title: "🛑 Accesso Negato",
                         message: verData.message || "Dispositivo non riconosciuto o chiave revocata."
@@ -4031,7 +4032,7 @@
             } catch (err) {
                 const fallbackMsg = wasLocallyAuthorized
                     ? "Verifica Passkey annullata o non riuscita. Tocca nuovamente 'Entra con Passkey Biometrica / PIN'."
-                    : "Nessuna Passkey trovata su questo dispositivo oppure verifica annullata.\nSe è un nuovo dispositivo, usa 'Accesso QR → Aggiungi Dispositivo' da un dispositivo già autorizzato oppure '1° Accesso'.";
+                    : "Nessuna Passkey trovata su questo dispositivo oppure verifica annullata.\nSe è un nuovo dispositivo, usa 'Associa → Aggiungi Dispositivo' da un dispositivo già autorizzato oppure '1° Accesso'.";
                 await showGlassModal({
                     title: wasLocallyAuthorized ? "⚠️ Verifica Annullata" : "🔒 Dispositivo Non Associato",
                     message: fallbackMsg
@@ -4051,16 +4052,25 @@
                 throw new Error("Passkey WebAuthn non supportata su questo browser.");
             }
 
+            const boundCredId = (localStorage.getItem("orbis_bound_cred_id") || "").trim();
             const authHeaders = { ...DEFAULT_HEADERS, "Content-Type": "application/json" };
             if (sessionToken) authHeaders["Authorization"] = `Bearer ${sessionToken}`;
 
             const optRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
                 method: "POST",
                 headers: authHeaders,
-                body: JSON.stringify({ user_id: currentUserId || null })
+                body: JSON.stringify({
+                    user_id: currentUserId || null,
+                    credential_id: boundCredId || null
+                })
             });
             const optData = await parseApiJson(optRes);
             if (optData.status !== "success") {
+                if (optData.code === "DEVICE_REVOKED") {
+                    const reason = optData.message || "Questo dispositivo è stato rimosso dall'account.";
+                    logoutSession(reason, true, true);
+                    throw new Error(reason);
+                }
                 throw new Error(optData.message || "Errore richiesta conferma Passkey.");
             }
 
