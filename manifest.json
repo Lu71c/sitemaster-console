@@ -1,4 +1,5 @@
 {
+  "id": "./index.html",
   "name": "SiteMaster Console Orbis",
   "short_name": "SiteMaster Orbis",
   "description": "Applicazione intelligente per la gestione e la cura del tuo sito web — The Orbis Project",
@@ -6,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#060911",
-  "theme_color": "#060911",
+  "background_color": "#1e2636",
+  "theme_color": "#1e2636",
   "lang": "it",
   "icons": [
     {
