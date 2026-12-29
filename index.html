@@ -3719,13 +3719,16 @@
         let requirePasskey2FA = true;
         let hasPendingRollback = false;
 
-        // Ripristino scadenza relativa immune da clock-skew per la prova delegata delle sessioni ospiti QR (BUG-38)
+      // Ripristino scadenza relativa immune da clock-skew SOLO per la prova delegata delle sessioni ospiti QR (BUG-38)
         const _savedProofToken = sessionStorage.getItem("orbis_delegated_proof") || "";
         const _savedProofExp = Number(sessionStorage.getItem("orbis_delegated_proof_exp") || 0);
+        const _canRestoreDelegatedProof = Boolean(
+            sessionMode === "volatile" && _savedProofToken && _savedProofExp > Date.now()
+        );
         let cachedActionProof = {
-            token: (_savedProofToken && _savedProofExp > Date.now()) ? _savedProofToken : "",
-            expiresAt: (_savedProofToken && _savedProofExp > Date.now()) ? _savedProofExp : 0,
-            intent: (_savedProofToken && _savedProofExp > Date.now()) ? "delegated" : ""
+            token: _canRestoreDelegatedProof ? _savedProofToken : "",
+            expiresAt: _canRestoreDelegatedProof ? _savedProofExp : 0,
+            intent: _canRestoreDelegatedProof ? "delegated" : ""
         };
 
         let cachedSiteHtmlFiles = ["index.html"];
@@ -3774,7 +3777,7 @@
         let qrInitReqSeq = 0;
         let activeScannerStream = null;
         let qrScanLoopTimer = null;
-        let pendingExternalQrParam = "";
+        let pendingExternalQrParam = sessionStorage.getItem("orbis_pending_qr") || "";
         let pendingPairInviteCode = "";
         let qrModalViewMode = "qr";
         let passkeyLoginInFlight = false;
@@ -4865,16 +4868,11 @@
                         sessionStorage.setItem("orbis_session_mode", "persistent");
                         if (currentUserId) sessionStorage.setItem("orbis_user_id", currentUserId);
                     }
-                    savePasskeyAccountBinding(canonicalCred, resolvedUid, firstSiteLabel);
+                   savePasskeyAccountBinding(canonicalCred, resolvedUid, firstSiteLabel);
 
-                    if (verData.action_proof) {
-                        const rawExpMs = computeProofExpiryFromResponse(verData, false);
-                        cachedActionProof = {
-                            token: verData.action_proof,
-                            expiresAt: rawExpMs - ACTION_PROOF_SAFETY_MARGIN_MS,
-                            intent: "register"
-                        };
-                    }
+                    cachedActionProof = { token: "", expiresAt: 0, intent: "" };
+                    sessionStorage.removeItem("orbis_delegated_proof");
+                    sessionStorage.removeItem("orbis_delegated_proof_exp");
                     document.getElementById("passkey-setup-banner").style.display = "none";
 
                     if (Array.isArray(verData.sites) && verData.sites.length > 0) {
@@ -5157,8 +5155,7 @@
                 showNotification(`❌ ${err.message}`, false);
             }
         }
-
-        async function loginWithPasskey(forceDiscoverable = false) {
+async function loginWithPasskey(forceDiscoverable = false) {
             if (passkeyLoginInFlight) return;
             if (!window.PublicKeyCredential) {
                 await showGlassModal({
@@ -5184,7 +5181,7 @@
             if (loginBtn) loginBtn.disabled = true;
 
             try {
-                const optRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
+                let optRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
                     method: "POST",
                     headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -5193,13 +5190,28 @@
                         credential_id: preferredCredId
                     })
                 });
-                const optData = await parseApiJson(optRes);
+                let optData = await parseApiJson(optRes);
+
+                // Se il vecchio credId salvato in localStorage era stato rimosso, pulisce la voce e rilancia subito in modalità discoverable
+                if (optData.status !== "success" && optData.code === "DEVICE_REVOKED" && preferredCredId) {
+                    removeSavedPasskeyAccount(preferredCredId);
+                    preferredCredId = null;
+                    preferredUserId = null;
+                    optRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/auth/passkey/assertion-options`, {
+                        method: "POST",
+                        headers: { ...DEFAULT_HEADERS, "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            intent: "login",
+                            user_id: null,
+                            credential_id: null
+                        })
+                    });
+                    optData = await parseApiJson(optRes);
+                }
+
                 if (optData.status !== "success") {
-                    if (optData.code === "DEVICE_REVOKED" && preferredCredId) {
-                        removeSavedPasskeyAccount(preferredCredId);
-                    }
                     await showGlassModal({
-                        title: optData.code === "DEVICE_REVOKED" ? "🔒 Dispositivo Rimosso" : "⚠️ Errore Passkey",
+                        title: "⚠️ Errore Passkey",
                         message: optData.message || "Impossibile avviare Passkey."
                     });
                     return;
@@ -5250,7 +5262,7 @@
                     });
                 }
             } catch (_) {
-                const hadSaved = savedAccounts.length > 0 && !forceDiscoverable;
+                const hadSaved = Boolean(preferredCredId) && !forceDiscoverable;
                 const fallbackMsg = hadSaved
                     ? "Verifica Passkey annullata o non riuscita. Tocca nuovamente 'Entra con Passkey Biometrica / PIN' oppure scegli 'Altro account Passkey'."
                     : "Nessuna Passkey selezionata oppure verifica annullata.\nSe è un nuovo dispositivo, usa 'Associa → Aggiungi Dispositivo' da un dispositivo già autorizzato oppure '1° Accesso'.";
@@ -5270,8 +5282,9 @@
                 return "";
             }
 
-            // Non riutilizza MAI cachedActionProof quando forceDedicatedStepUp === true o con targetBinding (BUG-25)
+            // Riusa la prova in cache SOLO per le sessioni ospiti temporanee via QR (delegated_qr_proof 4h)
             if (
+                sessionMode === "volatile" &&
                 !forceDedicatedStepUp &&
                 !targetBinding &&
                 cachedActionProof.token &&
@@ -5350,34 +5363,16 @@
                 throw new Error(verData.message || "Conferma biometrica fallita.");
             }
 
+            // Sui dispositivi persistenti ogni action_proof è monouso: non viene mai salvato in cache
             lastActionProofFromCache = false;
-
-            // Le prove monouso dedicate (forceDedicatedStepUp / targetBinding) vengono bruciate dal server e non vanno cachate (BUG-25)
-            if (!forceDedicatedStepUp && !targetBinding) {
-                const rawExpMs = computeProofExpiryFromResponse(verData, false);
-                cachedActionProof = {
-                    token: verData.action_proof,
-                    expiresAt: rawExpMs - ACTION_PROOF_SAFETY_MARGIN_MS,
-                    intent: verData.intent || "step_up"
-                };
-            }
+            cachedActionProof = { token: "", expiresAt: 0, intent: "" };
 
             return verData.action_proof;
         }
 
         async function callApiWithActionProofRetry(sendWithProofFn) {
-            const firstProof = await obtainActionProof(false);
-            const usedCached = lastActionProofFromCache;
-            try {
-                return await sendWithProofFn(firstProof);
-            } catch (err) {
-                if (err && err.status === 403 && usedCached && sessionMode !== "volatile" && sessionToken) {
-                    cachedActionProof = { token: "", expiresAt: 0, intent: "" };
-                    const freshProof = await obtainActionProof(false);
-                    return await sendWithProofFn(freshProof);
-                }
-                throw err;
-            }
+            const proof = await obtainActionProof(false);
+            return await sendWithProofFn(proof);
         }
 
         /* ============================================================== */
@@ -6018,21 +6013,20 @@
                 }
             }
 
-            if (authData.action_proof) {
-                const rawExpMs = computeProofExpiryFromResponse(authData, isVolatile);
-                const safeExpMs = isVolatile
-                    ? (rawExpMs - 30000)
-                    : (rawExpMs - ACTION_PROOF_SAFETY_MARGIN_MS);
-
+           if (isVolatile && authData.action_proof) {
+                const rawExpMs = computeProofExpiryFromResponse(authData, true);
+                const safeExpMs = rawExpMs - 30000;
                 cachedActionProof = {
                     token: authData.action_proof,
                     expiresAt: safeExpMs,
-                    intent: isVolatile ? "delegated" : (authData.intent || "login")
+                    intent: "delegated"
                 };
-                if (isVolatile) {
-                    sessionStorage.setItem("orbis_delegated_proof", authData.action_proof);
-                    sessionStorage.setItem("orbis_delegated_proof_exp", String(safeExpMs));
-                }
+                sessionStorage.setItem("orbis_delegated_proof", authData.action_proof);
+                sessionStorage.setItem("orbis_delegated_proof_exp", String(safeExpMs));
+            } else {
+                cachedActionProof = { token: "", expiresAt: 0, intent: "" };
+                sessionStorage.removeItem("orbis_delegated_proof");
+                sessionStorage.removeItem("orbis_delegated_proof_exp");
             }
 
             if (userSites.length > 0) {
@@ -6166,6 +6160,9 @@
             const tokenToRevoke = sessionToken;
             const proofToRevoke = cachedActionProof.token;
             const credToClear = activeBoundCredId || localStorage.getItem("orbis_bound_cred_id") || "";
+            const preservedPendingQr = (skipServerRevoke && !clearDeviceBinding)
+                ? (pendingExternalQrParam || sessionStorage.getItem("orbis_pending_qr") || "")
+                : "";
 
             sessionToken = "";
             sessionMode = "persistent";
@@ -6179,6 +6176,11 @@
             }
             activeBoundCredId = "";
             sessionStorage.clear();
+
+            pendingExternalQrParam = preservedPendingQr;
+            if (preservedPendingQr) {
+                sessionStorage.setItem("orbis_pending_qr", preservedPendingQr);
+            }
 
             // Svuota integralmente stato JS e DOM in browser multi-account / post-ospite (BUG-24)
             clearAllConsoleDomAndMemoryState();
@@ -6200,7 +6202,16 @@
             renderPasskeyAccountChooser();
             switchAuthTab("passkey");
             updatePwaInstallUi();
-            if (reasonMessage) {
+
+            if (preservedPendingQr) {
+                showGlassModal({
+                    title: "📷 Richiesta Autorizzazione Dispositivo",
+                    message: "Accedi con la tua Passkey su questo dispositivo: subito dopo potrai verificare la modalità richiesta e confermare l'altro schermo.",
+                    confirmText: "👆 Accedi con Passkey"
+                }).then((ok) => {
+                    if (ok) loginWithPasskey(false);
+                });
+            } else if (reasonMessage) {
                 showGlassModal({
                     title: "🔒 Accesso Richiesto",
                     message: reasonMessage
@@ -6263,7 +6274,7 @@
             return res;
         }
 
-        async function enterConsoleMode(forcePasskeyPrompt = false) {
+       async function enterConsoleMode(forcePasskeyPrompt = false) {
             document.getElementById("auth-screen").style.display = "none";
             document.getElementById("console-screen").style.display = "flex";
             updatePwaInstallUi();
@@ -6289,10 +6300,15 @@
                 ]);
             }
 
-            if (sitesOk && pendingExternalQrParam && sessionToken && !isVolatile) {
-                const qrToProcess = pendingExternalQrParam;
+            const queuedQr = pendingExternalQrParam || sessionStorage.getItem("orbis_pending_qr") || "";
+            if (sitesOk && queuedQr && sessionToken) {
                 pendingExternalQrParam = "";
-                setTimeout(() => processScannedQrPayload(qrToProcess), 350);
+                sessionStorage.removeItem("orbis_pending_qr");
+                if (!isVolatile) {
+                    setTimeout(() => processScannedQrPayload(queuedQr), 350);
+                } else {
+                    showNotification("⚠️ Non è possibile autorizzare altri dispositivi da una sessione temporanea.", false);
+                }
             }
         }
 
@@ -6311,10 +6327,15 @@
                         fetchUserStatus(selectedSiteId),
                         loadSiteSections("index.html", selectedSiteId)
                     ]);
-                    if (pendingExternalQrParam && sessionMode !== "volatile") {
-                        const qrToProcess = pendingExternalQrParam;
+                    const queuedQr = pendingExternalQrParam || sessionStorage.getItem("orbis_pending_qr") || "";
+                    if (queuedQr) {
                         pendingExternalQrParam = "";
-                        setTimeout(() => processScannedQrPayload(qrToProcess), 350);
+                        sessionStorage.removeItem("orbis_pending_qr");
+                        if (sessionMode !== "volatile") {
+                            setTimeout(() => processScannedQrPayload(queuedQr), 350);
+                        } else {
+                            showNotification("⚠️ Non è possibile autorizzare altri dispositivi da una sessione temporanea.", false);
+                        }
                     }
                 }
             } finally {
@@ -9059,7 +9080,7 @@
             });
         }
 
-        window.addEventListener("DOMContentLoaded", async () => {
+window.addEventListener("DOMContentLoaded", async () => {
             if ("serviceWorker" in navigator) {
                 navigator.serviceWorker.register("./sw.js").catch(() => {});
             }
@@ -9073,10 +9094,15 @@
 
             if (qrFromUrl) {
                 pendingExternalQrParam = qrFromUrl.trim();
+                if (pendingExternalQrParam) {
+                    sessionStorage.setItem("orbis_pending_qr", pendingExternalQrParam);
+                }
                 window.history.replaceState({}, document.title, getConsoleBaseUrl());
             }
             if (pairFromUrl) {
                 pendingPairInviteCode = pairFromUrl.trim();
+                pendingExternalQrParam = "";
+                sessionStorage.removeItem("orbis_pending_qr");
                 window.history.replaceState({}, document.title, getConsoleBaseUrl());
             }
 
@@ -9111,9 +9137,14 @@
                     setTimeout(() => promptAndRegisterPasskey(true), 200);
                     return;
                 }
+                const preservedQr = pendingExternalQrParam || sessionStorage.getItem("orbis_pending_qr") || "";
                 sessionToken = "";
                 sessionMode = "persistent";
                 sessionStorage.clear();
+                pendingExternalQrParam = preservedQr;
+                if (preservedQr) {
+                    sessionStorage.setItem("orbis_pending_qr", preservedQr);
+                }
             }
 
             if (sessionToken) {
